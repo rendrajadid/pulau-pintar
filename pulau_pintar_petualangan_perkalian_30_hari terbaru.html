@@ -1,0 +1,2738 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pulau Pintar – Petualangan Perkalian 30 Hari</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Playful Children's Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ocean-top: #38bdf8;
+      --ocean-deep: #0284c7;
+      --sand-light: #fef3c7;
+      --sand-warm: #fde68a;
+      --jungle-green: #22c55e;
+      --jungle-dark: #15803d;
+      --sun-yellow: #facc15;
+      --coral-orange: #fb923c;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #1e293b;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Mobile-First Game Shell */
+    #app-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: linear-gradient(180deg, #e0f2fe 0%, #fef9c3 100%);
+      position: relative;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 500px) {
+      body {
+        padding: 16px 0;
+      }
+      #app-shell {
+        min-height: calc(100vh - 32px);
+        border-radius: 32px;
+        border: 6px solid #0284c7;
+        overflow: hidden;
+      }
+    }
+
+    /* 3D Tactile Game Buttons */
+    .btn-game {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+      border-bottom-width: 5px;
+      font-family: 'Fredoka', sans-serif;
+      letter-spacing: 0.02em;
+    }
+    .btn-game:active:not(:disabled) {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+    }
+    .btn-game:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Soft Cartoon Cards */
+    .game-card {
+      background: #ffffff;
+      border-radius: 24px;
+      border: 3px solid rgba(14, 165, 233, 0.18);
+      box-shadow: 0 10px 25px -5px rgba(2, 132, 199, 0.15), 0 4px 0 rgba(14, 165, 233, 0.12);
+    }
+
+    /* Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes bobIdle {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(1.5deg); }
+    }
+    @keyframes cloudDrift {
+      0% { transform: translateX(-15%); }
+      50% { transform: translateX(15%); }
+      100% { transform: translateX(-15%); }
+    }
+    @keyframes waveSlide {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(-18px); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shakeSoft {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.7); }
+      50% { box-shadow: 0 0 0 12px rgba(250, 204, 21, 0); }
+    }
+    @keyframes balloonRise {
+      0% { transform: translateY(20px) scale(0.95); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .anim-float { animation: floatSlow 3.5s ease-in-out infinite; }
+    .anim-bob { animation: bobIdle 2.6s ease-in-out infinite; }
+    .anim-cloud { animation: cloudDrift 14s ease-in-out infinite; }
+    .anim-wave { animation: waveSlide 4s ease-in-out infinite; }
+    .anim-pop { animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .anim-shake { animation: shakeSoft 0.35s ease; }
+    .anim-glow { animation: pulseGlow 2s infinite; }
+
+    /* Reduced Motion Support */
+    .reduced-motion *,
+    .reduced-motion *::before,
+    .reduced-motion *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .anim-float, .anim-bob, .anim-cloud, .anim-wave, .anim-glow {
+        animation: none !important;
+      }
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(2, 132, 199, 0.35);
+      border-radius: 99px;
+    }
+
+    /* Screen Transitions */
+    .screen-enter {
+      animation: popIn 0.25s ease-out;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Main Mobile Game Container -->
+  <div id="app-shell" role="application" aria-label="Pulau Pintar Petualangan Perkalian 30 Hari">
+    <!-- Dynamic Screen Container -->
+    <div id="screen-root" class="flex-1 flex flex-col relative"></div>
+
+    <!-- Bottom Navigation Bar (Visible on main hub screens) -->
+    <nav id="bottom-nav" class="hidden sticky bottom-0 z-40 bg-white/95 backdrop-blur-md border-t-4 border-sky-200 px-2 py-2 shadow-lg" aria-label="Navigasi Utama">
+      <div class="grid grid-cols-5 gap-1 text-center">
+        <button onclick="App.navigate('home')" data-nav="home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
+          <span class="text-xl leading-none">🏠</span>
+          <span class="text-[11px] font-extrabold mt-0.5">Beranda</span>
+        </button>
+        <button onclick="App.navigate('map')" data-nav="map" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
+          <span class="text-xl leading-none">🗺️</span>
+          <span class="text-[11px] font-extrabold mt-0.5">Peta</span>
+        </button>
+        <button onclick="App.navigate('arcade')" data-nav="arcade" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
+          <span class="text-xl leading-none">🎮</span>
+          <span class="text-[11px] font-extrabold mt-0.5">Gim</span>
+        </button>
+        <button onclick="App.navigate('grid')" data-nav="grid" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
+          <span class="text-xl leading-none">📊</span>
+          <span class="text-[11px] font-extrabold mt-0.5">Tabel</span>
+        </button>
+        <button onclick="App.navigate('parent')" data-nav="parent" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
+          <span class="text-xl leading-none">👨‍👩‍👧</span>
+          <span class="text-[11px] font-extrabold mt-0.5">Ortu</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Custom In-App Modal (Replaces alert() and confirm()) -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div id="modal-card" class="bg-white rounded-3xl border-4 border-sky-300 shadow-2xl max-w-sm w-full p-5 text-center anim-pop">
+      <div id="modal-icon" class="text-5xl mb-2">🏝️</div>
+      <h3 id="modal-title" class="text-xl font-bold text-slate-800 mb-2">Judul</h3>
+      <div id="modal-body" class="text-sm text-slate-600 font-semibold mb-5">Pesan</div>
+      <div id="modal-actions" class="flex gap-2 justify-center"></div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. SOUND ENGINE (Web Audio API) & VOICE NARRATOR (Web Speech API)
+     *************************************************************************/
+    const AudioEngine = {
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      playTone(freq, duration = 0.14, type = 'sine', vol = 0.14, delay = 0) {
+        if (!State.data.settings.sound) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {}
+      },
+      click() { this.playTone(540, 0.07, 'triangle', 0.12); },
+      pop() { this.playTone(680, 0.09, 'sine', 0.16); this.playTone(920, 0.08, 'sine', 0.12, 0.04); },
+      correct() {
+        this.playTone(523.25, 0.12, 'triangle', 0.16, 0);
+        this.playTone(659.25, 0.12, 'triangle', 0.16, 0.08);
+        this.playTone(783.99, 0.18, 'triangle', 0.18, 0.16);
+      },
+      wrong() {
+        this.playTone(300, 0.14, 'sine', 0.14, 0);
+        this.playTone(250, 0.18, 'sine', 0.12, 0.11);
+      },
+      chest() {
+        [523, 659, 784, 1046].forEach((f, i) => this.playTone(f, 0.18, 'triangle', 0.16, i * 0.08));
+      },
+      win() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        const times = [0, 0.1, 0.2, 0.32, 0.48, 0.6];
+        notes.forEach((f, i) => this.playTone(f, 0.22, 'triangle', 0.18, times[i]));
+      }
+    };
+
+    const VoiceNarrator = {
+      speak(text) {
+        if (!State.data.settings.voice) return;
+        if (!('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const cleanText = text.replace(/×/g, ' kali ').replace(/=/g, ' sama dengan ').replace(/\?/g, ' berapa ');
+          const utter = new SpeechSynthesisUtterance(cleanText);
+          utter.lang = 'id-ID';
+          utter.rate = 0.96;
+          utter.pitch = 1.1;
+          const voices = window.speechSynthesis.getVoices();
+          const idVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('id'));
+          if (idVoice) utter.voice = idVoice;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      },
+      stop() {
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+      }
+    };
+
+    /*************************************************************************
+     * 2. CONFETTI CELEBRATION ENGINE
+     *************************************************************************/
+    const Confetti = {
+      particles: [],
+      running: false,
+      burst(count = 75) {
+        if (State.data.settings.reducedMotion) return;
+        const canvas = document.getElementById('confetti-canvas');
+        if (!canvas) return;
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#facc15', '#fb923c', '#22c55e', '#38bdf8', '#f472b6', '#a78bfa'];
+        for (let i = 0; i < count; i++) {
+          this.particles.push({
+            x: canvas.width / 2 + (Math.random() - 0.5) * 140,
+            y: canvas.height * 0.35,
+            vx: (Math.random() - 0.5) * 13,
+            vy: -Math.random() * 12 - 3,
+            size: Math.random() * 8 + 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * 360,
+            vrot: (Math.random() - 0.5) * 12,
+            life: 1
+          });
+        }
+        if (!this.running) {
+          this.running = true;
+          this.loop();
+        }
+      },
+      loop() {
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        this.particles = this.particles.filter(p => p.life > 0);
+        for (const p of this.particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.32;
+          p.rot += p.vrot;
+          p.life -= 0.012;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        }
+        if (this.particles.length > 0) {
+          requestAnimationFrame(() => this.loop());
+        } else {
+          this.running = false;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+    };
+
+    /*************************************************************************
+     * 3. ORIGINAL INLINE SVG MASCOTS & TROPICAL ART ASSETS
+     *************************************************************************/
+    const SVGAssets = {
+      mascot(id = 'kiko', mood = 'happy', size = 96) {
+        const mouthHappy = `<path d="M40 62 Q50 72 60 62" stroke="#7c2d12" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+        const mouthExcited = `<path d="M39 60 Q50 76 61 60 Z" fill="#ef4444" stroke="#7c2d12" stroke-width="2.5"/>`;
+        const mouthThink = `<circle cx="54" cy="64" r="3.5" fill="#7c2d12"/>`;
+        const mouth = mood === 'excited' ? mouthExcited : mood === 'thinking' ? mouthThink : mouthHappy;
+        const eyes = mood === 'excited'
+          ? `<path d="M35 48 Q40 42 45 48" stroke="#1e293b" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M55 48 Q60 42 65 48" stroke="#1e293b" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
+          : `<circle cx="40" cy="48" r="4.5" fill="#1e293b"/><circle cx="41.5" cy="46.5" r="1.6" fill="#fff"/><circle cx="60" cy="48" r="4.5" fill="#1e293b"/><circle cx="61.5" cy="46.5" r="1.6" fill="#fff"/>`;
+
+        if (id === 'bela') {
+          // Bela si Burung Beo Penjelajah
+          return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" class="anim-bob inline-block drop-shadow-md" aria-hidden="true">
+            <circle cx="50" cy="54" r="34" fill="#ef4444"/>
+            <path d="M22 60 Q14 45 25 38 Q30 55 24 68 Z" fill="#3b82f6"/>
+            <path d="M78 60 Q86 45 75 38 Q70 55 76 68 Z" fill="#3b82f6"/>
+            <ellipse cx="50" cy="54" rx="26" ry="22" fill="#fef3c7"/>
+            <!-- Explorer Hat -->
+            <ellipse cx="50" cy="24" rx="28" ry="7" fill="#d97706"/>
+            <path d="M30 24 Q50 5 70 24 Z" fill="#f59e0b"/>
+            <rect x="31" y="20" width="38" height="4" rx="2" fill="#22c55e"/>
+            ${eyes}
+            <!-- Beak -->
+            <path d="M44 55 Q50 50 56 55 Q50 69 44 55 Z" fill="#facc15" stroke="#b45309" stroke-width="2"/>
+            <circle cx="31" cy="56" r="4" fill="#fca5a5" opacity="0.7"/>
+            <circle cx="69" cy="56" r="4" fill="#fca5a5" opacity="0.7"/>
+          </svg>`;
+        }
+        if (id === 'tomo') {
+          // Tomo si Penyu Cerdas
+          return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" class="anim-bob inline-block drop-shadow-md" aria-hidden="true">
+            <ellipse cx="50" cy="60" rx="34" ry="28" fill="#15803d"/>
+            <ellipse cx="50" cy="56" rx="28" ry="24" fill="#4ade80"/>
+            <!-- Explorer Hat -->
+            <ellipse cx="50" cy="26" rx="26" ry="7" fill="#0284c7"/>
+            <path d="M32 26 Q50 8 68 26 Z" fill="#38bdf8"/>
+            <circle cx="50" cy="18" r="3.5" fill="#facc15"/>
+            ${eyes}
+            ${mouth}
+            <circle cx="31" cy="56" r="4.5" fill="#fb7185" opacity="0.45"/>
+            <circle cx="69" cy="56" r="4.5" fill="#fb7185" opacity="0.45"/>
+          </svg>`;
+        }
+        // Default: Kiko si Monyet Pintar
+        return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" class="anim-bob inline-block drop-shadow-md" aria-hidden="true">
+          <!-- Ears -->
+          <circle cx="19" cy="50" r="11" fill="#92400e"/>
+          <circle cx="19" cy="50" r="6" fill="#fde68a"/>
+          <circle cx="81" cy="50" r="11" fill="#92400e"/>
+          <circle cx="81" cy="50" r="6" fill="#fde68a"/>
+          <!-- Head -->
+          <circle cx="50" cy="54" r="32" fill="#92400e"/>
+          <!-- Face -->
+          <ellipse cx="50" cy="59" rx="24" ry="20" fill="#fde68a"/>
+          <circle cx="40" cy="45" r="12" fill="#fde68a"/>
+          <circle cx="60" cy="45" r="12" fill="#fde68a"/>
+          <!-- Explorer Hat -->
+          <ellipse cx="50" cy="24" rx="30" ry="7" fill="#ca8a04"/>
+          <path d="M28 24 Q50 4 72 24 Z" fill="#eab308"/>
+          <rect x="29" y="20" width="42" height="4" rx="2" fill="#ef4444"/>
+          ${eyes}
+          <ellipse cx="50" cy="55" rx="3.5" ry="2.2" fill="#7c2d12"/>
+          ${mouth}
+          <circle cx="32" cy="58" r="4.5" fill="#fb7185" opacity="0.45"/>
+          <circle cx="68" cy="58" r="4.5" fill="#fb7185" opacity="0.45"/>
+        </svg>`;
+      },
+
+      islandHero() {
+        return `<svg viewBox="0 0 360 190" class="w-full h-auto drop-shadow-md" aria-hidden="true">
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#bae6fd"/>
+            </linearGradient>
+            <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0284c7"/>
+              <stop offset="100%" stop-color="#0369a1"/>
+            </linearGradient>
+          </defs>
+          <rect width="360" height="190" rx="24" fill="url(#skyGrad)"/>
+          <!-- Sun -->
+          <circle cx="300" cy="42" r="24" fill="#fde047" class="anim-float"/>
+          <circle cx="300" cy="42" r="30" fill="#fde047" opacity="0.28"/>
+          <!-- Clouds -->
+          <g class="anim-cloud" opacity="0.9">
+            <ellipse cx="75" cy="38" rx="26" ry="12" fill="#ffffff"/>
+            <circle cx="65" cy="32" r="12" fill="#ffffff"/>
+            <circle cx="85" cy="34" r="10" fill="#ffffff"/>
+          </g>
+          <!-- Distant Mountain -->
+          <path d="M120 138 L185 56 L248 138 Z" fill="#16a34a"/>
+          <path d="M167 78 L185 56 L203 78 Q185 86 167 78 Z" fill="#dcfce7"/>
+          <!-- Sandy Island -->
+          <ellipse cx="180" cy="142" rx="135" ry="30" fill="#fde047"/>
+          <ellipse cx="180" cy="146" rx="125" ry="22" fill="#facc15"/>
+          <!-- Palm Tree Left -->
+          <path d="M88 136 Q78 100 94 74" stroke="#92400e" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <path d="M94 74 Q64 62 56 80 Q76 78 94 74 Z" fill="#22c55e"/>
+          <path d="M94 74 Q74 48 100 50 Q98 64 94 74 Z" fill="#16a34a"/>
+          <path d="M94 74 Q122 56 128 76 Q110 76 94 74 Z" fill="#22c55e"/>
+          <!-- Treasure Chest -->
+          <rect x="235" y="118" width="32" height="22" rx="4" fill="#b45309" stroke="#78350f" stroke-width="2"/>
+          <rect x="235" y="114" width="32" height="9" rx="4" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+          <rect x="247" y="120" width="8" height="8" rx="2" fill="#facc15"/>
+          <!-- Sea Waves -->
+          <rect y="148" width="360" height="42" fill="url(#seaGrad)"/>
+          <path d="M0 156 Q30 148 60 156 T120 156 T180 156 T240 156 T300 156 T360 156 L360 190 L0 190 Z" fill="#0ea5e9" opacity="0.55" class="anim-wave"/>
+          <!-- Cute Boat -->
+          <g class="anim-float">
+            <path d="M40 162 L86 162 L78 174 L48 174 Z" fill="#ea580c"/>
+            <line x1="63" y1="162" x2="63" y2="136" stroke="#78350f" stroke-width="3"/>
+            <path d="M63 138 L85 154 L63 158 Z" fill="#ffffff"/>
+          </g>
+        </svg>`;
+      },
+
+      chest(opened = false) {
+        return opened
+          ? `<svg width="64" height="64" viewBox="0 0 80 80" class="inline-block" aria-hidden="true">
+              <circle cx="40" cy="36" r="28" fill="#fef08a" opacity="0.6"/>
+              <rect x="14" y="38" width="52" height="30" rx="6" fill="#b45309" stroke="#78350f" stroke-width="3"/>
+              <path d="M14 38 L22 18 L58 18 L66 38 Z" fill="#d97706" stroke="#78350f" stroke-width="3"/>
+              <circle cx="32" cy="38" r="6" fill="#facc15"/><circle cx="42" cy="34" r="7" fill="#fde047"/><circle cx="50" cy="39" r="5" fill="#facc15"/>
+              <rect x="35" y="45" width="10" height="10" rx="2" fill="#facc15"/>
+            </svg>`
+          : `<svg width="64" height="64" viewBox="0 0 80 80" class="inline-block" aria-hidden="true">
+              <rect x="14" y="34" width="52" height="32" rx="6" fill="#b45309" stroke="#78350f" stroke-width="3"/>
+              <path d="M14 36 Q40 20 66 36 Z" fill="#d97706" stroke="#78350f" stroke-width="3"/>
+              <rect x="14" y="34" width="52" height="6" fill="#facc15"/>
+              <rect x="34" y="38" width="12" height="14" rx="3" fill="#facc15" stroke="#78350f" stroke-width="2"/>
+            </svg>`;
+      },
+
+      stars(count = 0, size = 'text-2xl') {
+        let html = '<span class="inline-flex gap-0.5">';
+        for (let i = 1; i <= 3; i++) {
+          html += `<span class="${size} ${i <= count ? 'text-amber-400 drop-shadow-sm' : 'text-slate-300'}">★</span>`;
+        }
+        return html + '</span>';
+      }
+    };
+
+    /*************************************************************************
+     * 4. 30-DAY INDONESIAN MULTIPLICATION CURRICULUM
+     *************************************************************************/
+    const ZONES = [
+      { id: 1, name: 'Pantai Penjumlahan', days: [1, 5], bg: 'from-amber-200 to-sky-200', badge: '🏖️', color: '#0284c7' },
+      { id: 2, name: 'Hutan Pola Mudah', days: [6, 10], bg: 'from-emerald-200 to-lime-200', badge: '🌴', color: '#16a34a' },
+      { id: 3, name: 'Bukit Kelipatan', days: [11, 15], bg: 'from-teal-200 to-cyan-200', badge: '⛰️', color: '#0d9488' },
+      { id: 4, name: 'Gunung Tantangan', days: [16, 20], bg: 'from-orange-200 to-amber-200', badge: '🌋', color: '#ea580c' },
+      { id: 5, name: 'Teluk Strategi', days: [21, 25], bg: 'from-indigo-200 to-sky-200', badge: '⛵', color: '#4f46e5' },
+      { id: 6, name: 'Puncak Kelulusan', days: [26, 30], bg: 'from-yellow-200 to-pink-200', badge: '🏆', color: '#db2777' }
+    ];
+
+    const MINI_GAMES_META = {
+      fruit: { id: 'fruit', name: 'Kelompok Buah', icon: '🥭', desc: 'Susun buah tropis dalam keranjang untuk memahami arti perkalian!' },
+      matching: { id: 'matching', name: 'Kartu Cocok', icon: '🃏', desc: 'Cocokkan kartu soal perkalian dengan hasil yang tepat!' },
+      balloon: { id: 'balloon', name: 'Letuskan Balon', icon: '🎈', desc: 'Tap balon berwarna dengan jawaban perkalian yang benar!' },
+      chest: { id: 'chest', name: 'Peti Harta Karun', icon: '🗝️', desc: 'Pilih kunci emas yang tepat untuk membuka peti harta!' },
+      grid: { id: 'grid', name: 'Teka-Teki Grid', icon: '🧩', desc: 'Lengkapi angka yang hilang pada papan perkalian!' },
+      missing: { id: 'missing', name: 'Angka Hilang', icon: '🔎', desc: 'Temukan angka pengali yang bersembunyi di balik tanda tanya!' },
+      pattern: { id: 'pattern', name: 'Batu Lompatan Pola', icon: '🐸', desc: 'Lengkapi urutan kelipatan bilangan untuk menyeberangi sungai!' },
+      adventure: { id: 'adventure', name: 'Petualangan Perahu', icon: '⛵', desc: 'Berlayar melewati 4 pulau dengan menjawab tantangan perkalian!' }
+    };
+
+    const CURRICULUM = [
+      // Days 1-5: Understanding multiplication, repeated addition, visual grouping, commutative
+      { day: 1, zone: 1, title: 'Apa Itu Perkalian?', tables: [2, 3], maxB: 4, game: 'fruit', visualType: 'groups', example: [3, 2],
+        story: 'Selamat datang di Pantai Penjumlahan! Perkalian adalah cara cepat untuk menjumlahkan kelompok yang sama banyaknya.',
+        tip: '3 × 2 artinya ada 3 keranjang, setiap keranjang berisi 2 buah: 2 + 2 + 2 = 6!' },
+      { day: 2, zone: 1, title: 'Penjumlahan Berulang', tables: [2, 3, 4], maxB: 4, game: 'balloon', visualType: 'repeated', example: [4, 3],
+        story: 'Lihat ombak membawa kerang! Yuk ubah penjumlahan berulang menjadi kalimat perkalian.',
+        tip: '3 + 3 + 3 + 3 sama dengan 4 kelompok isi 3, ditulis 4 × 3 = 12.' },
+      { day: 3, zone: 1, title: 'Mengelompokkan Benda', tables: [2, 3, 4, 5], maxB: 4, game: 'fruit', visualType: 'groups', example: [3, 4],
+        story: 'Di pantai ada banyak kelapa. Mengelompokkan benda membuat kita menghitung jauh lebih cepat!',
+        tip: 'Hitung jumlah kelompok dulu, lalu hitung isi setiap kelompoknya.' },
+      { day: 4, zone: 1, title: 'Sifat Pertukaran (Komutatif)', tables: [2, 3, 4, 5], maxB: 5, game: 'matching', visualType: 'commutative', example: [3, 5],
+        story: 'Rahasia Pulau Pintar: Jika dua angka perkalian ditukar posisinya, hasilnya tetap sama!',
+        tip: '3 × 5 = 15, dan 5 × 3 juga = 15! Keren, kan?' },
+      { day: 5, zone: 1, title: 'Peti Harta Pantai', tables: [2, 3, 4, 5], maxB: 5, game: 'chest', visualType: 'commutative', example: [4, 5], chest: true,
+        story: 'Hari ke-5! Saatnya membuka Peti Harta Pantai dengan semua ilmu dasar perkalianmu!',
+        tip: 'Ingat selalu: perkalian adalah penjumlahan berulang dan boleh ditukar posisinya.' },
+
+      // Days 6-10: Patterns for 1, 2, 5, 10
+      { day: 6, zone: 2, title: 'Pola Ajaib Angka 1 & 10', tables: [1, 10], maxB: 10, game: 'balloon', visualType: 'pattern', example: [10, 6],
+        story: 'Selamat datang di Hutan Pola! Angka 1 dan 10 punya pola paling gampang sedunia.',
+        tip: 'Dikali 1 hasilnya angka itu sendiri. Dikali 10 cukup tambahkan angka 0 di belakangnya!' },
+      { day: 7, zone: 2, title: 'Pola Ganda Angka 2', tables: [2], maxB: 10, game: 'pattern', visualType: 'pattern', example: [2, 7],
+        story: 'Katak hutan melompat 2 demi 2! Perkalian 2 sama artinya dengan menjumlahkan angka dengan dirinya sendiri.',
+        tip: '2 × 7 sama dengan 7 + 7 = 14. Semua hasil perkalian 2 adalah bilangan genap!' },
+      { day: 8, zone: 2, title: 'Pola Jari Angka 5', tables: [5], maxB: 10, game: 'fruit', visualType: 'pattern', example: [5, 6],
+        story: 'Satu tangan punya 5 jari! Perkalian 5 selalu berakhiran 5 atau 0.',
+        tip: '5, 10, 15, 20, 25, 30... Mudah sekali ditebak polanya!' },
+      { day: 9, zone: 2, title: 'Gabungan Pola 2, 5, & 10', tables: [2, 5, 10], maxB: 10, game: 'grid', visualType: 'pattern', example: [5, 8],
+        story: 'Sekarang kita gabungkan kekuatan pola 2, 5, dan 10 di papan teka-teki hutan!',
+        tip: 'Gunakan lompatan 2, 5, atau tambah nol untuk 10.' },
+      { day: 10, zone: 2, title: 'Peti Harta Hutan', tables: [1, 2, 5, 10], maxB: 10, game: 'adventure', visualType: 'pattern', example: [10, 9], chest: true,
+        story: 'Kamu hebat! Ayo berlayar melewati sungai hutan untuk membuka Peti Harta ke-2!',
+        tip: 'Periksa akhirannya: perkalian 10 berakhiran 0, perkalian 5 berakhiran 0 atau 5.' },
+
+      // Days 11-15: Patterns for 3, 4, and 9
+      { day: 11, zone: 3, title: 'Lompatan Ceria Angka 3', tables: [3], maxB: 10, game: 'pattern', visualType: 'pattern', example: [3, 6],
+        story: 'Kita tiba di Bukit Kelipatan! Ayo berlatih melompat 3 langkah demi 3 langkah.',
+        tip: '3, 6, 9, 12, 15, 18, 21, 24, 27, 30. Kamu juga bisa pakai: (2 × angka) + angka!' },
+      { day: 12, zone: 3, title: 'Trik Ganda-Ganda Angka 4', tables: [4], maxB: 10, game: 'matching', visualType: 'strategy', example: [4, 7],
+        story: 'Rahasia perkalian 4: cukup gandakan dua kali! Gampang banget!',
+        tip: '4 × 7 → gandakan 7 jadi 14 → gandakan 14 jadi 28!' },
+      { day: 13, zone: 3, title: 'Keajaiban Pola Angka 9', tables: [9], maxB: 10, game: 'balloon', visualType: 'nineTrick', example: [9, 6],
+        story: 'Angka 9 punya sihir rahasia! Jumlah digit hasilnya selalu sama dengan 9.',
+        tip: '9 × 6: kurangi 6 dengan 1 jadi 5 (puluhan), lalu 5 + berapa = 9? Jawabannya 4 → 54!' },
+      { day: 14, zone: 3, title: 'Misteri Angka Hilang 3, 4, 9', tables: [3, 4, 9], maxB: 10, game: 'missing', visualType: 'strategy', example: [9, 4],
+        story: 'Ada angka yang bersembunyi di balik batu bukit! Bantu temukan angka pengalinya.',
+        tip: 'Jika ? × 4 = 24, pikirkan angka berapa yang jika digandakan dua kali jadi 24.' },
+      { day: 15, zone: 3, title: 'Peti Harta Bukit', tables: [3, 4, 9], maxB: 10, game: 'chest', visualType: 'nineTrick', example: [9, 8], chest: true,
+        story: 'Setengah perjalanan 30 hari sudah tercapai! Buka Peti Harta Bukit sekarang!',
+        tip: 'Untuk 9 × 8, kamu juga bisa hitung (10 × 8) - 8 = 80 - 8 = 72!' },
+
+      // Days 16-20: Patterns for 6, 7, and 8
+      { day: 16, zone: 4, title: 'Strategi Angka 6', tables: [6], maxB: 10, game: 'fruit', visualType: 'strategy', example: [6, 7],
+        story: 'Selamat datang di Gunung Tantangan! Perkalian 6 itu mudah jika dipecah jadi 5 + 1.',
+        tip: '6 × 7 = (5 × 7) + (1 × 7) = 35 + 7 = 42!' },
+      { day: 17, zone: 4, title: 'Pecah Cerdas Angka 7', tables: [7], maxB: 10, game: 'grid', visualType: 'strategy', example: [7, 6],
+        story: 'Angka 7 terlihat tinggi seperti gunung, tapi kita bisa memecahnya jadi 5 + 2!',
+        tip: '7 × 6 = (5 × 6) + (2 × 6) = 30 + 12 = 42.' },
+      { day: 18, zone: 4, title: 'Tiga Kali Ganda Angka 8', tables: [8], maxB: 10, game: 'balloon', visualType: 'strategy', example: [8, 6],
+        story: 'Perkalian 8 bisa dihitung dengan menggandakan 3 kali, atau hitung (4 × angka) lalu gandakan!',
+        tip: '8 × 6 → 6×2=12 → 12×2=24 → 24×2=48!' },
+      { day: 19, zone: 4, title: 'Tantangan Puncak 6, 7, 8', tables: [6, 7, 8], maxB: 10, game: 'missing', visualType: 'strategy', example: [7, 8],
+        story: 'Ingat pasangan spesial: 7 × 8 = 56 (lihat urutannya: 5, 6 = 7 × 8)!',
+        tip: '56 = 7 × 8! Angka 5, 6, 7, 8 berurutan, jadi sangat mudah diingat!' },
+      { day: 20, zone: 4, title: 'Peti Harta Gunung', tables: [6, 7, 8], maxB: 10, game: 'adventure', visualType: 'strategy', example: [8, 8], chest: true,
+        story: 'Luar biasa! Kamu sudah menaklukkan perkalian 6, 7, dan 8. Ayo rebut Peti Harta Gunung!',
+        tip: 'Pecah angka besar menjadi perkalian 5 atau 2 yang sudah kamu kuasai.' },
+
+      // Days 21-25: Mixed multiplication, logical reasoning, strategies
+      { day: 21, zone: 5, title: 'Campuran Cerdas 1–5', tables: [2, 3, 4, 5], maxB: 10, game: 'matching', visualType: 'commutative', example: [4, 8],
+        story: 'Selamat datang di Teluk Strategi! Mari perkuat kecepatan berpikir dengan soal campuran.',
+        tip: 'Jika lupa 4 × 8, ingat 8 × 4 atau gandakan 8 dua kali!' },
+      { day: 22, zone: 5, title: 'Campuran Cerdas 6–10', tables: [6, 7, 8, 9, 10], maxB: 10, game: 'grid', visualType: 'strategy', example: [7, 9],
+        story: 'Perahu kita melaju kencang! Gunakan strategi terbaikmu untuk perkalian besar.',
+        tip: '7 × 9 bisa dihitung (7 × 10) - 7 = 70 - 7 = 63!' },
+      { day: 23, zone: 5, title: 'Logika Angka Hilang', tables: [2, 3, 4, 5, 6, 7, 8, 9], maxB: 10, game: 'missing', visualType: 'strategy', example: [6, 8],
+        story: 'Detektif Pulau Pintar! Temukan angka pengali yang hilang dengan logika perkalian.',
+        tip: 'Coba ingat hasil perkalian yang paling dekat lalu hitung maju atau mundur.' },
+      { day: 24, zone: 5, title: 'Cerita Pulau Pintar', tables: [3, 4, 5, 6, 7, 8, 9], maxB: 10, game: 'adventure', visualType: 'groups', example: [5, 7],
+        story: 'Penduduk pulau butuh bantuanmu menghitung hasil panen buah dan perahu nelayan!',
+        tip: 'Baca baik-baik berapa kelompok dan berapa isi tiap kelompoknya.' },
+      { day: 25, zone: 5, title: 'Peti Harta Teluk', tables: [2, 3, 4, 5, 6, 7, 8, 9, 10], maxB: 10, game: 'chest', visualType: 'strategy', example: [8, 9], chest: true,
+        story: '5 hari lagi menuju kelulusan! Buka Peti Harta Teluk dengan kemampuan strategimu!',
+        tip: 'Kamu sudah mengenal semua tabel perkalian 1 sampai 10!' },
+
+      // Days 26-29: Adaptive practice & reinforcement of weak topics
+      { day: 26, zone: 6, title: 'Latihan Adaptif Bagian 1', tables: 'adaptive', maxB: 10, game: 'balloon', visualType: 'adaptive', example: [6, 7],
+        story: 'Selamat datang di Puncak Kelulusan! Pulau Pintar menyiapkan soal khusus dari topik yang perlu kamu perkuat.',
+        tip: 'Tidak apa-apa jika butuh waktu berpikir. Fokus pada pola dan ketepatan!' },
+      { day: 27, zone: 6, title: 'Latihan Adaptif Bagian 2', tables: 'adaptive', maxB: 10, game: 'matching', visualType: 'adaptive', example: [7, 8],
+        story: 'Semakin sering berlatih topik yang menantang, otakmu semakin kuat!',
+        tip: 'Gunakan sifat pertukaran atau pecah angka menjadi 5 + sisa.' },
+      { day: 28, zone: 6, title: 'Latihan Adaptif Bagian 3', tables: 'adaptive', maxB: 10, game: 'missing', visualType: 'adaptive', example: [8, 9],
+        story: 'Sedikit lagi menuju ujian akhir! Ayo tuntaskan teka-teki angka adaptif hari ini.',
+        tip: 'Periksa kembali jawabanmu dengan penjumlahan berulang atau pola.' },
+      { day: 29, zone: 6, title: 'Pemanasan Ujian Akhir', tables: 'adaptive', maxB: 10, game: 'adventure', visualType: 'adaptive', example: [9, 7],
+        story: 'Besok adalah Hari Kelulusan! Mari pemanasan terakhir bersama sahabat pulau!',
+        tip: 'Percaya diri! Kamu sudah berlatih selama 29 hari penuh!' },
+
+      // Day 30: Final Assessment & Graduation Certificate
+      { day: 30, zone: 6, title: 'Ujian Akhir & Kelulusan!', tables: 'final', maxB: 10, game: 'chest', visualType: 'graduation', example: [10, 10], chest: true, isFinal: true,
+        story: 'HARI KE-30! Tunjukkan kemampuan perkalianmu dalam 10 soal akhir untuk meraih Sertifikat Kelulusan Pulau Pintar!',
+        tip: 'Tarik napas dalam, baca setiap soal dengan tenang. Kamu pasti bisa!' }
+    ];
+
+    const BADGES = [
+      { id: 'first_day', icon: '🌱', name: 'Penjelajah Pemula', desc: 'Menyelesaikan Hari ke-1', check: (d) => d.days[1]?.completed },
+      { id: 'streak_3', icon: '🔥', name: 'Semangat 3 Hari', desc: 'Belajar 3 hari berturut-turut', check: (d) => d.streak >= 3 },
+      { id: 'zone_1', icon: '🏖️', name: 'Juara Pantai', desc: 'Menuntaskan Hari ke-5', check: (d) => d.days[5]?.completed },
+      { id: 'zone_2', icon: '🌴', name: 'Raja Pola', desc: 'Menuntaskan Hari ke-10', check: (d) => d.days[10]?.completed },
+      { id: 'perfect_star', icon: '🌟', name: 'Bintang Sempurna', desc: 'Meraih 3 bintang di suatu hari', check: (d) => Object.values(d.days).some(x => x.stars === 3) },
+      { id: 'xp_500', icon: '💎', name: 'Kolektor 500 XP', desc: 'Mengumpulkan 500 XP', check: (d) => d.xp >= 500 },
+      { id: 'master_20', icon: '🌋', name: 'Penakluk Gunung', desc: 'Menuntaskan Hari ke-20', check: (d) => d.days[20]?.completed },
+      { id: 'graduate', icon: '🎓', name: 'Lulusan Pulau Pintar', desc: 'Lulus Petualangan 30 Hari!', check: (d) => d.days[30]?.completed }
+    ];
+
+    const ENCOURAGEMENTS_CORRECT = [
+      'Hebat sekali! Kamu makin jago! 🌟',
+      'Tepat sekali! Otakmu bersinar terang! ✨',
+      'Keren! Lanjutkan petualanganmu! 🚀',
+      'Wah, cepat dan tepat! 🎉',
+      'Mantap! Kamu penjelajah perkalian sejati! 🏝️'
+    ];
+
+    const ENCOURAGEMENTS_WRONG = [
+      'Hampir benar! Yuk lihat polanya dan coba lagi 💪',
+      'Tidak apa-apa, belajar itu butuh proses! Kamu pasti bisa 🌈',
+      'Bagus sudah mencoba! Ayo perhatikan petunjuknya 🌟',
+      'Tetap semangat! Setiap kesalahan membuatmu makin pintar 💛'
+    ];
+
+    /*************************************************************************
+     * 5. STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
+     *************************************************************************/
+    const STORAGE_KEY = 'pulau_pintar_v1';
+
+    const State = {
+      data: null,
+      sessionTimer: null,
+      defaultData() {
+        return {
+          profile: null, // { name, age, mascot }
+          xp: 0,
+          streak: 0,
+          lastActiveDate: null,
+          totalSeconds: 0,
+          totalCorrect: 0,
+          totalWrong: 0,
+          unlockedDay: 1,
+          demoUnlockAll: false,
+          days: {}, // { [dayNum]: { completed, stars, bestScore, xpAwarded, chestOpened } }
+          mastery: {}, // { "a_b": { correct, wrong, lastSeen } }
+          badges: [],
+          settings: {
+            sound: true,
+            voice: true,
+            reducedMotion: false
+          }
+        };
+      },
+      load() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            this.data = Object.assign(this.defaultData(), parsed);
+            this.data.settings = Object.assign(this.defaultData().settings, parsed.settings || {});
+          } else {
+            this.data = this.defaultData();
+          }
+        } catch (e) {
+          this.data = this.defaultData();
+        }
+        this.applyMotionPreference();
+      },
+      save() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
+        } catch (e) {}
+      },
+      applyMotionPreference() {
+        document.body.classList.toggle('reduced-motion', !!this.data.settings.reducedMotion);
+      },
+      updateStreak() {
+        const today = new Date().toISOString().slice(0, 10);
+        const last = this.data.lastActiveDate;
+        if (!last) {
+          this.data.streak = 1;
+        } else if (last !== today) {
+          const diffDays = Math.round((new Date(today) - new Date(last)) / (1000 * 60 * 60 * 24));
+          this.data.streak = diffDays === 1 ? this.data.streak + 1 : 1;
+        }
+        this.data.lastActiveDate = today;
+        this.save();
+      },
+      recordFact(a, b, isCorrect) {
+        const key = `${a}_${b}`;
+        if (!this.data.mastery[key]) {
+          this.data.mastery[key] = { correct: 0, wrong: 0, lastSeen: Date.now() };
+        }
+        if (isCorrect) {
+          this.data.mastery[key].correct += 1;
+          this.data.totalCorrect += 1;
+        } else {
+          this.data.mastery[key].wrong += 1;
+          this.data.totalWrong += 1;
+        }
+        this.data.mastery[key].lastSeen = Date.now();
+        this.save();
+      },
+      checkBadges() {
+        const newlyEarned = [];
+        for (const b of BADGES) {
+          if (!this.data.badges.includes(b.id) && b.check(this.data)) {
+            this.data.badges.push(b.id);
+            newlyEarned.push(b);
+          }
+        }
+        if (newlyEarned.length) this.save();
+        return newlyEarned;
+      },
+      getWeakTables() {
+        const stats = [];
+        for (let t = 1; t <= 10; t++) {
+          let c = 0, w = 0;
+          for (let b = 1; b <= 10; b++) {
+            const m = this.data.mastery[`${t}_${b}`];
+            if (m) { c += m.correct; w += m.wrong; }
+          }
+          const total = c + w;
+          const acc = total > 0 ? Math.round((c / total) * 100) : null;
+          stats.push({ table: t, correct: c, wrong: w, total, acc });
+        }
+        return stats
+          .filter(s => s.total > 0 && s.acc < 85)
+          .sort((a, b) => a.acc - b.acc);
+      },
+      startTimer() {
+        if (this.sessionTimer) return;
+        this.sessionTimer = setInterval(() => {
+          if (this.data.profile && !document.hidden) {
+            this.data.totalSeconds += 1;
+            if (this.data.totalSeconds % 15 === 0) this.save();
+          }
+        }, 1000);
+      }
+    };
+
+    /*************************************************************************
+     * 6. ADAPTIVE QUESTION GENERATOR & SPACED REPETITION
+     *************************************************************************/
+    const MathGen = {
+      randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      },
+      shuffle(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      },
+      getWeakFacts(count = 5) {
+        const facts = [];
+        for (let a = 2; a <= 10; a++) {
+          for (let b = 2; b <= 10; b++) {
+            const m = State.data.mastery[`${a}_${b}`];
+            let weight = 1;
+            if (!m) {
+              weight = 2.5; // unseen facts
+            } else {
+              const total = m.correct + m.wrong;
+              const acc = m.correct / Math.max(1, total);
+              weight = (1.2 - acc) * 5 + (m.wrong * 1.5);
+            }
+            facts.push({ a, b, weight });
+          }
+        }
+        facts.sort((x, y) => y.weight - x.weight);
+        const topPool = facts.slice(0, 18);
+        return this.shuffle(topPool).slice(0, count);
+      },
+      generateForDay(dayConfig, count = 5) {
+        const questions = [];
+        const usedKeys = new Set();
+
+        if (dayConfig.tables === 'adaptive') {
+          const weak = this.getWeakFacts(count);
+          weak.forEach(f => questions.push(this.buildQuestion(f.a, f.b, dayConfig.day)));
+          return questions;
+        }
+
+        const tablePool = dayConfig.tables === 'final'
+          ? [2, 3, 4, 5, 6, 7, 8, 9, 10]
+          : dayConfig.tables;
+        const maxB = dayConfig.maxB || 10;
+
+        let attempts = 0;
+        while (questions.length < count && attempts < 100) {
+          attempts++;
+          const a = tablePool[this.randInt(0, tablePool.length - 1)];
+          const minB = dayConfig.day <= 5 ? 1 : 2;
+          const b = this.randInt(minB, maxB);
+          const key = `${a}_${b}`;
+          if (!usedKeys.has(key) || attempts > 50) {
+            usedKeys.add(key);
+            questions.push(this.buildQuestion(a, b, dayConfig.day));
+          }
+        }
+        return questions;
+      },
+      buildQuestion(a, b, dayNum = 1) {
+        const ans = a * b;
+        const distractors = new Set();
+        const candidates = [
+          ans + a, ans - a, ans + b, ans - b,
+          ans + 1, ans - 1, ans + 2, ans - 2,
+          (a + 1) * b, Math.max(1, (a - 1) * b)
+        ].filter(n => n > 0 && n !== ans);
+
+        this.shuffle(candidates).forEach(c => {
+          if (distractors.size < 3) distractors.add(c);
+        });
+        while (distractors.size < 3) {
+          const r = Math.max(1, ans + this.randInt(-6, 6));
+          if (r !== ans) distractors.add(r);
+        }
+
+        const options = this.shuffle([ans, ...Array.from(distractors)]);
+        let prompt = `${a} × ${b} = ?`;
+        let hint = `${a} kelompok isi ${b}: ${Array(Math.min(a, 5)).fill(b).join(' + ')}${a > 5 ? ' + ...' : ''} = ${ans}.`;
+
+        if (dayNum === 2) {
+          prompt = `${Array(a).fill(b).join(' + ')} = ?`;
+          hint = `Ada ${a} kali angka ${b}, jadi ${a} × ${b} = ${ans}.`;
+        } else if (dayNum === 4) {
+          prompt = `${a} × ${b} sama dengan ${b} × ${a} = ?`;
+        } else if (dayNum === 24) {
+          const items = ['mangga 🥭', 'kelapa 🥥', 'nanas 🍍', 'pisang 🍌'];
+          const item = items[(a + b) % items.length];
+          prompt = `Ada ${a} keranjang, tiap keranjang berisi ${b} ${item}. Berapa semuanya?`;
+        }
+
+        return { a, b, answer: ans, options, prompt, hint };
+      }
+    };
+
+    /*************************************************************************
+     * 7. MODAL HELPER (No alert() / confirm())
+     *************************************************************************/
+    const Modal = {
+      show({ icon = '🏝️', title = '', body = '', actions = [{ label: 'Oke!', primary: true, onClick: () => Modal.hide() }] }) {
+        document.getElementById('modal-icon').textContent = icon;
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = body;
+        const container = document.getElementById('modal-actions');
+        container.innerHTML = '';
+        actions.forEach(act => {
+          const btn = document.createElement('button');
+          btn.className = act.primary
+            ? 'btn-game flex-1 py-2.5 px-4 rounded-2xl bg-sky-500 border-sky-700 text-white font-bold text-sm'
+            : act.danger
+            ? 'btn-game flex-1 py-2.5 px-4 rounded-2xl bg-rose-500 border-rose-700 text-white font-bold text-sm'
+            : 'btn-game flex-1 py-2.5 px-4 rounded-2xl bg-slate-200 border-slate-400 text-slate-700 font-bold text-sm';
+          btn.textContent = act.label;
+          btn.onclick = () => {
+            AudioEngine.click();
+            if (act.onClick) act.onClick();
+            else Modal.hide();
+          };
+          container.appendChild(btn);
+        });
+        document.getElementById('modal-overlay').classList.remove('hidden');
+      },
+      hide() {
+        document.getElementById('modal-overlay').classList.add('hidden');
+      }
+    };
+
+    /*************************************************************************
+     * 8. MAIN APPLICATION ROUTER & SCREEN RENDERERS
+     *************************************************************************/
+    const App = {
+      currentScreen: 'splash',
+      activeDay: 1,
+      activeFlow: null, // { day, mode: 'day'|'arcade'|'weak', gameId, quizState }
+
+      init() {
+        State.load();
+        State.startTimer();
+        this.renderSplash();
+      },
+
+      navigate(screen, params = {}) {
+        AudioEngine.click();
+        VoiceNarrator.stop();
+        this.currentScreen = screen;
+
+        const navScreens = ['home', 'map', 'arcade', 'grid', 'parent', 'settings', 'badges'];
+        const navEl = document.getElementById('bottom-nav');
+        if (navScreens.includes(screen) && State.data.profile) {
+          navEl.classList.remove('hidden');
+          document.querySelectorAll('.nav-btn').forEach(btn => {
+            const active = btn.dataset.nav === screen;
+            btn.className = `nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition ${
+              active ? 'bg-sky-100 text-sky-700 scale-105' : 'text-slate-500 hover:bg-slate-50'
+            }`;
+          });
+        } else {
+          navEl.classList.add('hidden');
+        }
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        switch (screen) {
+          case 'splash': this.renderSplash(); break;
+          case 'register': this.renderRegister(); break;
+          case 'home': this.renderHome(); break;
+          case 'map': this.renderMap(); break;
+          case 'lesson': this.renderLesson(params.day || this.activeDay); break;
+          case 'minigame': this.renderMiniGame(params); break;
+          case 'arcade': this.renderArcade(); break;
+          case 'quiz': this.renderQuiz(params); break;
+          case 'reward': this.renderReward(params); break;
+          case 'grid': this.renderMasteryGrid(); break;
+          case 'parent': this.renderParentDashboard(); break;
+          case 'certificate': this.renderCertificate(); break;
+          case 'settings': this.renderSettings(); break;
+          case 'badges': this.renderBadges(); break;
+          default: this.renderHome();
+        }
+      },
+
+      setRoot(html) {
+        const root = document.getElementById('screen-root');
+        root.innerHTML = `<div class="screen-enter flex-1 flex flex-col">${html}</div>`;
+      },
+
+      /* -------------------- 1. SPLASH SCREEN -------------------- */
+      renderSplash() {
+        const hasProfile = !!State.data.profile;
+        this.setRoot(`
+          <div class="flex-1 flex flex-col items-center justify-between p-6 text-center bg-gradient-to-b from-sky-400 via-sky-300 to-amber-200 relative overflow-hidden">
+            <div class="mt-4 w-full">
+              <div class="inline-block px-4 py-1.5 rounded-full bg-white/80 text-sky-700 font-extrabold text-xs tracking-wider shadow-sm mb-3">
+                🌴 PETUALANGAN MATEMATIKA ANAK 8–10 TAHUN
+              </div>
+              <h1 class="text-4xl font-bold text-white drop-shadow-[0_4px_0_rgba(2,132,199,0.8)] leading-tight">
+                Pulau Pintar
+              </h1>
+              <p class="text-sky-950 font-extrabold text-base mt-1">
+                Petualangan Perkalian 30 Hari
+              </p>
+            </div>
+
+            <div class="w-full max-w-xs my-2">
+              ${SVGAssets.islandHero()}
+              <div class="-mt-12 relative z-10">
+                ${SVGAssets.mascot(State.data.profile?.mascot || 'kiko', 'excited', 110)}
+              </div>
+            </div>
+
+            <div class="w-full space-y-3 mb-4">
+              <div class="bg-white/85 rounded-2xl p-3 text-xs font-bold text-slate-700 shadow-sm">
+                ✨ Belajar 3–5 menit setiap hari dengan visual seru, 8 gim mini, dan peta harta karun!
+              </div>
+              <button onclick="App.startFromSplash()" class="btn-game w-full py-4 rounded-2xl bg-amber-400 border-amber-600 text-amber-950 text-xl font-bold shadow-lg anim-glow">
+                ${hasProfile ? '🚀 Lanjutkan Petualangan!' : '🏝️ Mulai Petualangan!'}
+              </button>
+            </div>
+          </div>
+        `);
+      },
+
+      startFromSplash() {
+        AudioEngine.init();
+        AudioEngine.win();
+        if (State.data.profile) {
+          State.updateStreak();
+          this.navigate('home');
+        } else {
+          this.navigate('register');
+        }
+      },
+
+      /* -------------------- 2. CHILD PROFILE REGISTRATION -------------------- */
+      renderRegister() {
+        const p = State.data.profile || { name: '', age: 9, mascot: 'kiko' };
+        this.regDraft = { ...p };
+        this.setRoot(`
+          <div class="flex-1 flex flex-col p-5 bg-gradient-to-b from-sky-100 to-amber-50">
+            <div class="text-center mb-4">
+              <span class="text-3xl">🧭</span>
+              <h2 class="text-2xl font-bold text-sky-900">Kenalan Yuk, Penjelajah!</h2>
+              <p class="text-xs font-bold text-slate-600">Buat profil petualangmu di Pulau Pintar</p>
+            </div>
+
+            <div class="game-card p-5 space-y-5 flex-1">
+              <div>
+                <label for="reg-name" class="block text-sm font-extrabold text-slate-700 mb-1.5">Nama Panggilanmu:</label>
+                <input id="reg-name" type="text" maxlength="18" value="${p.name}" placeholder="Contoh: Raka atau Naya"
+                  class="w-full px-4 py-3 rounded-2xl border-3 border-sky-200 focus:border-sky-500 focus:outline-none text-base font-extrabold text-slate-800 bg-sky-50/50" />
+              </div>
+
+              <div>
+                <label class="block text-sm font-extrabold text-slate-700 mb-1.5">Usiamu Sekarang:</label>
+                <div class="grid grid-cols-3 gap-2" id="age-picker">
+                  ${[8, 9, 10].map(age => `
+                    <button type="button" onclick="App.selectRegAge(${age})" data-age="${age}"
+                      class="age-btn btn-game py-3 rounded-2xl text-base font-bold ${p.age === age ? 'bg-sky-500 border-sky-700 text-white' : 'bg-slate-100 border-slate-300 text-slate-700'}">
+                      ${age} Tahun
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-sm font-extrabold text-slate-700 mb-2">Pilih Sahabat Penjelajahmu:</label>
+                <div class="grid grid-cols-3 gap-2" id="mascot-picker">
+                  ${[
+                    { id: 'kiko', name: 'Kiko', role: 'Monyet' },
+                    { id: 'bela', name: 'Bela', role: 'Beo' },
+                    { id: 'tomo', name: 'Tomo', role: 'Penyu' }
+                  ].map(m => `
+                    <button type="button" onclick="App.selectRegMascot('${m.id}')" data-mascot="${m.id}"
+                      class="mascot-btn p-2.5 rounded-2xl border-3 flex flex-col items-center transition ${p.mascot === m.id ? 'border-amber-400 bg-amber-50 shadow-md scale-105' : 'border-slate-200 bg-white'}">
+                      ${SVGAssets.mascot(m.id, 'happy', 64)}
+                      <span class="font-display font-bold text-sm text-slate-800 mt-1">${m.name}</span>
+                      <span class="text-[10px] font-bold text-slate-500">${m.role}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <button onclick="App.saveRegistration()" class="btn-game w-full py-3.5 rounded-2xl bg-emerald-500 border-emerald-700 text-white text-lg font-bold mt-2">
+                ✨ Siap Berpetualang!
+              </button>
+            </div>
+          </div>
+        `);
+      },
+
+      selectRegAge(age) {
+        AudioEngine.click();
+        this.regDraft.age = age;
+        document.querySelectorAll('.age-btn').forEach(btn => {
+          const active = Number(btn.dataset.age) === age;
+          btn.className = `age-btn btn-game py-3 rounded-2xl text-base font-bold ${active ? 'bg-sky-500 border-sky-700 text-white' : 'bg-slate-100 border-slate-300 text-slate-700'}`;
+        });
+      },
+
+      selectRegMascot(id) {
+        AudioEngine.pop();
+        this.regDraft.mascot = id;
+        document.querySelectorAll('.mascot-btn').forEach(btn => {
+          const active = btn.dataset.mascot === id;
+          btn.className = `mascot-btn p-2.5 rounded-2xl border-3 flex flex-col items-center transition ${active ? 'border-amber-400 bg-amber-50 shadow-md scale-105' : 'border-slate-200 bg-white'}`;
+        });
+      },
+
+      saveRegistration() {
+        const nameInput = document.getElementById('reg-name').value.trim();
+        if (!nameInput) {
+          AudioEngine.wrong();
+          Modal.show({ icon: '✏️', title: 'Nama Masih Kosong', body: 'Tulis nama panggilanmu dulu ya, Penjelajah!' });
+          return;
+        }
+        State.data.profile = {
+          name: nameInput,
+          age: this.regDraft.age || 9,
+          mascot: this.regDraft.mascot || 'kiko'
+        };
+        State.updateStreak();
+        State.save();
+        AudioEngine.win();
+        VoiceNarrator.speak(`Halo ${nameInput}! Selamat datang di Pulau Pintar!`);
+        this.navigate('home');
+      },
+
+      /* -------------------- 3. HOME DASHBOARD -------------------- */
+      renderHome() {
+        const d = State.data;
+        const p = d.profile;
+        const completedCount = Object.values(d.days).filter(x => x.completed).length;
+        const totalStars = Object.values(d.days).reduce((sum, x) => sum + (x.stars || 0), 0);
+        const nextDayNum = Math.min(30, d.unlockedDay);
+        const nextDay = CURRICULUM[nextDayNum - 1];
+        const greeting = `Halo ${p.name}! Siap menjelajahi Hari ke-${nextDayNum}: ${nextDay.title}?`;
+
+        this.setRoot(`
+          <div class="flex-1 flex flex-col p-4 pb-6 space-y-4">
+            <!-- Top Status Bar -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <div class="px-3 py-1.5 rounded-full bg-amber-400 text-amber-950 font-extrabold text-xs shadow-sm flex items-center gap-1">
+                  ⚡ ${d.xp} XP
+                </div>
+                <div class="px-3 py-1.5 rounded-full bg-orange-500 text-white font-extrabold text-xs shadow-sm flex items-center gap-1">
+                  🔥 ${d.streak} Hari
+                </div>
+                <div class="px-3 py-1.5 rounded-full bg-yellow-100 border-2 border-yellow-300 text-amber-800 font-extrabold text-xs flex items-center gap-1">
+                  ★ ${totalStars}/90
+                </div>
+              </div>
+              <button onclick="App.navigate('settings')" aria-label="Pengaturan" class="w-10 h-10 rounded-2xl bg-white border-2 border-sky-200 flex items-center justify-center text-lg shadow-sm active:scale-95">
+                ⚙️
+              </button>
+            </div>
+
+            <!-- Mascot Hero Greeting Card -->
+            <div class="rounded-3xl bg-gradient-to-br from-sky-500 to-cyan-600 p-4 text-white shadow-lg relative overflow-hidden">
+              <div class="flex items-center gap-3 relative z-10">
+                <div class="shrink-0 bg-white/20 rounded-2xl p-1">
+                  ${SVGAssets.mascot(p.mascot, 'happy', 78)}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold uppercase tracking-wide text-sky-100">Penjelajah ${p.name}</span>
+                    <button onclick="VoiceNarrator.speak('${greeting.replace(/'/g, '')}')" class="px-2.5 py-1 rounded-full bg-white/25 hover:bg-white/35 text-xs font-bold" aria-label="Bacakan suara">
+                      🔊 Dengar
+                    </button>
+                  </div>
+                  <p class="text-sm font-extrabold leading-snug mt-1">${greeting}</p>
+                </div>
+              </div>
+
+              <!-- 30-Day Progress Bar -->
+              <div class="mt-4 bg-sky-900/30 rounded-2xl p-2.5">
+                <div class="flex justify-between text-xs font-extrabold mb-1">
+                  <span>Progres 30 Hari</span>
+                  <span>${completedCount} / 30 Hari (${Math.round((completedCount / 30) * 100)}%)</span>
+                </div>
+                <div class="w-full h-3 bg-white/30 rounded-full overflow-hidden">
+                  <div class="h-full bg-amber-300 rounded-full transition-all duration-500" style="width: ${Math.max(4, (completedCount / 30) * 100)}%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Today's Adventure CTA -->
+            <div class="game-card p-4 border-amber-300 bg-gradient-to-b from-white to-amber-50/70">
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">
+                  🗓️ MISI HARI KE-${nextDayNum}
+                </span>
+                <span class="text-xs font-extrabold text-emerald-600">⏱️ 3–5 Menit</span>
+              </div>
+              <h2 class="text-xl font-bold text-slate-800">${nextDay.title}</h2>
+              <p class="text-xs font-bold text-slate-600 mt-1 mb-3">${nextDay.story}</p>
+              <button onclick="App.startDay(${nextDayNum})" class="btn-game w-full py-3.5 rounded-2xl bg-emerald-500 border-emerald-700 text-white text-lg font-bold shadow-md">
+                ▶️ Mulai Hari ke-${nextDayNum}
+              </button>
+            </div>
+
+            <!-- Quick Action Grid -->
+            <div class="grid grid-cols-2 gap-3">
+              <button onclick="App.navigate('map')" class="game-card p-3.5 text-left hover:scale-[1.02] transition active:scale-95">
+                <div class="text-3xl mb-1">🗺️</div>
+                <div class="font-display font-bold text-slate-800">Peta 30 Hari</div>
+                <div class="text-[11px] font-bold text-slate-500">Jelajahi 6 zona pulau</div>
+              </button>
+
+              <button onclick="App.navigate('arcade')" class="game-card p-3.5 text-left hover:scale-[1.02] transition active:scale-95">
+                <div class="text-3xl mb-1">🎮</div>
+                <div class="font-display font-bold text-slate-800">8 Gim Mini</div>
+                <div class="text-[11px] font-bold text-slate-500">Main & latih perkalian</div>
+              </button>
+
+              <button onclick="App.navigate('badges')" class="game-card p-3.5 text-left hover:scale-[1.02] transition active:scale-95">
+                <div class="text-3xl mb-1">🏅</div>
+                <div class="font-display font-bold text-slate-800">Lencana (${d.badges.length}/${BADGES.length})</div>
+                <div class="text-[11px] font-bold text-slate-500">Koleksi prestasimu</div>
+              </button>
+
+              <button onclick="App.navigate('certificate')" class="game-card p-3.5 text-left hover:scale-[1.02] transition active:scale-95 ${d.days[30]?.completed ? 'border-amber-400 bg-amber-50' : ''}">
+                <div class="text-3xl mb-1">🎓</div>
+                <div class="font-display font-bold text-slate-800">Sertifikat</div>
+                <div class="text-[11px] font-bold text-slate-500">${d.days[30]?.completed ? 'Sudah terbuka!' : 'Selesaikan Hari 30'}</div>
+              </button>
+            </div>
+          </div>
+        `);
+      },
+
+      /* -------------------- 4. INTERACTIVE 30-DAY ADVENTURE MAP -------------------- */
+      renderMap() {
+        const d = State.data;
+        let zonesHtml = '';
+
+        ZONES.forEach(zone => {
+          const [start, end] = zone.days;
+          let nodesHtml = '';
+          for (let dayNum = start; dayNum <= end; dayNum++) {
+            const cfg = CURRICULUM[dayNum - 1];
+            const progress = d.days[dayNum] || {};
+            const unlocked = d.demoUnlockAll || dayNum <= d.unlockedDay;
+            const isCurrent = dayNum === Math.min(30, d.unlockedDay);
+            const offsetClass = dayNum % 3 === 1 ? 'self-start ml-3' : dayNum % 3 === 2 ? 'self-center' : 'self-end mr-3';
+
+            nodesHtml += `
+              <div class="${offsetClass} flex items-center gap-3 my-1.5 relative z-10">
+                <button ${unlocked ? `onclick="App.startDay(${dayNum})"` : `onclick="App.lockedDayNotice(${dayNum})"`}
+                  class="btn-game relative w-16 h-16 rounded-full flex flex-col items-center justify-center shadow-lg ${
+                    progress.completed
+                      ? 'bg-emerald-500 border-emerald-700 text-white'
+                      : isCurrent
+                      ? 'bg-amber-400 border-amber-600 text-amber-950 anim-glow'
+                      : unlocked
+                      ? 'bg-sky-500 border-sky-700 text-white'
+                      : 'bg-slate-300 border-slate-400 text-slate-500'
+                  }">
+                  <span class="text-lg font-bold leading-none">${unlocked ? dayNum : '🔒'}</span>
+                  <span class="text-[10px] font-extrabold">${cfg.chest ? '🎁' : 'Hari'}</span>
+                  ${isCurrent ? `<span class="absolute -top-6 text-2xl anim-bob">⛵</span>` : ''}
+                </button>
+                <div class="bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-2xl border-2 border-white shadow-sm max-w-[185px]">
+                  <div class="text-xs font-extrabold text-slate-800 leading-tight">${cfg.title}</div>
+                  <div class="flex items-center gap-1.5 mt-0.5">
+                    ${SVGAssets.stars(progress.stars || 0, 'text-xs')}
+                    <span class="text-[10px] font-bold text-slate-500">${MINI_GAMES_META[cfg.game].icon} ${MINI_GAMES_META[cfg.game].name}</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+
+          zonesHtml += `
+            <div class="rounded-3xl bg-gradient-to-br ${zone.bg} p-4 border-4 border-white shadow-md relative overflow-hidden">
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="text-2xl">${zone.badge}</span>
+                  <div>
+                    <h3 class="font-display font-bold text-slate-800 text-base leading-none">${zone.name}</h3>
+                    <span class="text-[11px] font-extrabold text-slate-600">Hari ${start} – ${end}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex flex-col gap-2 relative">
+                <!-- Winding Decorative Trail -->
+                <div class="absolute left-1/2 top-4 bottom-4 w-2 -ml-1 border-l-4 border-dashed border-white/70 pointer-events-none"></div>
+                ${nodesHtml}
+              </div>
+            </div>
+          `;
+        });
+
+        this.setRoot(`
+          <div class="flex-1 flex flex-col p-4 pb-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-2xl font-bold text-sky-900">🗺️ Peta Pulau Pintar</h2>
+                <p class="text-xs font-bold text-slate-600">Tap pulau yang terbuka untuk belajar!</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-white text-sky-700 font-extrabold text-xs shadow-sm">
+                Hari ${Math.min(30, d.unlockedDay)}/30
+              </span>
+            </div>
+            ${zonesHtml}
+          </div>
+        `);
+      },
+
+      lockedDayNotice(dayNum) {
+        AudioEngine.wrong();
+        Modal.show({
+          icon: '🔒',
+          title: `Hari ke-${dayNum} Masih Terkunci`,
+          body: `Selesaikan Hari ke-${dayNum - 1} terlebih dahulu untuk membuka pulau ini ya! (Orang tua/guru juga bisa mengaktifkan Mode Pratinjau di Pengaturan).`
+        });
+      },
+
+      startDay(dayNum) {
+        this.activeDay = dayNum;
+        this.activeFlow = { day: dayNum, mode: 'day' };
+        this.navigate('lesson', { day: dayNum });
+      },
+
+      /* -------------------- 5. DAILY LEARNING MATERIAL -------------------- */
+      renderLesson(dayNum) {
+        const cfg = CURRICULUM[dayNum - 1];
+        const [exA, exB] = cfg.example;
+        const exAns = exA * exB;
+        const p = State.data.profile;
+
+        // Build Interactive Visual Explanation
+        let visualHtml = '';
+        if (cfg.visualType === 'groups' || cfg.visualType === 'repeated') {
+          const fruits = ['🥭', '🥥', '🍍', '🍌', '🍊'];
+          const fruit = fruits[dayNum % fruits.length];
+          let groups = '';
+          for (let i = 0; i < exA; i++) {
+            groups += `
+              <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-2 flex flex-wrap gap-1 justify-center min-w-[64px]">
+                ${Array(exB).fill(`<span class="text-xl">${fruit}</span>`).join('')}
+              </div>
+            `;
+          }
+          visualHtml = `
+            <div class="text-center">
+              <div class="text-xs font-extrabold text-sky-700 mb-2">CONTOH VISUAL: ${exA} × ${exB}</div>
+              <div class="flex flex-wrap justify-center gap-2 mb-3">${groups}</div>
+              <div class="inline-block px-4 py-2 rounded-2xl bg-sky-100 text-sky-900 font-extrabold text-sm">
+                ${Array(exA).fill(exB).join(' + ')} = <span class="text-emerald-600 text-lg">${exAns}</span>
+              </div>
+            </div>
+          `;
+        } else if (cfg.visualType === 'commutative') {
+          visualHtml = `
+            <div class="text-center space-y-3">
+              <div class="text-xs font-extrabold text-sky-700">SIFAT PERTUKARAN (KOMUTATIF)</div>
+              <div class="grid grid-cols-2 gap-2">
+                <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-2.5">
+                  <div class="font-display font-bold text-emerald-700 text-lg">${exA} × ${exB} = ${exAns}</div>
+                  <div class="text-[11px] font-bold text-slate-600 mt-1">${exA} baris isi ${exB}</div>
+                  <div class="mt-1 space-y-0.5">${Array(exA).fill(`<div>${'🌟'.repeat(exB)}</div>`).join('')}</div>
+                </div>
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-2.5">
+                  <div class="font-display font-bold text-amber-700 text-lg">${exB} × ${exA} = ${exAns}</div>
+                  <div class="text-[11px] font-bold text-slate-600 mt-1">${exB} baris isi ${exA}</div>
+                  <div class="mt-1 space-y-0.5">${Array(exB).fill(`<div>${'🌟'.repeat(exA)}</div>`).join('')}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (cfg.visualType === 'nineTrick') {
+          const tens = exB - 1;
+          const ones = 9 - tens;
+          visualHtml = `
+            <div class="text-center space-y-2">
+              <div class="text-xs font-extrabold text-purple-700">✨ TRIK AJAIB PERKALIAN 9 ✨</div>
+              <div class="text-2xl font-display font-bold text-slate-800">9 × ${exB} = <span class="text-purple-600">${tens}${ones}</span></div>
+              <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+                <div class="bg-purple-50 p-2.5 rounded-2xl border-2 border-purple-200">
+                  1️⃣ Puluhan:<br><span class="text-base text-purple-700">${exB} - 1 = ${tens}</span>
+                </div>
+                <div class="bg-pink-50 p-2.5 rounded-2xl border-2 border-pink-200">
+                  2️⃣ Satuan:<br><span class="text-base text-pink-700">${tens} + ${ones} = 9</span>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (cfg.visualType === 'pattern') {
+          const base = Array.isArray(cfg.tables) ? cfg.tables[cfg.tables.length - 1] : 5;
+          const steps = [1, 2, 3, 4, 5, 6].map(n => n * base);
+          visualHtml = `
+            <div class="text-center space-y-2">
+              <div class="text-xs font-extrabold text-emerald-700">POLA LOMPATAN ANGKA ${base}</div>
+              <div class="flex flex-wrap justify-center gap-1.5">
+                ${steps.map((v, i) => `
+                  <div class="px-2.5 py-1.5 rounded-xl bg-emerald-100 border-2 border-emerald-300 text-emerald-900 font-extrabold text-xs">
+                    <div class="text-[10px] text-emerald-600">${base}×${i+1}</div>
+                    <div class="text-sm">${v}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        } else if (cfg.visualType === 'adaptive') {
+          const weak = State.getWeakTables();
+          const weakText = weak.length
+            ? `Topik yang akan diperkuat: Perkalian ${weak.slice(0, 3).map(w => w.table).join(', ')}`
+            : 'Semua tabelmu sudah bagus! Kita latih soal campuran acak ya!';
+          visualHtml = `
+            <div class="text-center space-y-2 bg-indigo-50 p-3 rounded-2xl border-2 border-indigo-200">
+              <div class="text-3xl">🧠</div>
+              <div class="font-display font-bold text-indigo-800">Mode Latihan Adaptif Cerdas</div>
+              <p class="text-xs font-bold text-indigo-700">${weakText}</p>
+            </div>
+          `;
+        } else {
+          // Strategy breakdown
+          const part1 = 5;
+          const part2 = exA - 5;
+          visualHtml = `
+            <div class="text-center space-y-2">
+              <div class="text-xs font-extrabold text-orange-700">STRATEGI PECAH ANGKA</div>
+              <div class="text-xl font-display font-bold text-slate-800">${exA} × ${exB} = ${exAns}</div>
+              ${part2 > 0 ? `
+                <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-2.5 text-xs font-extrabold text-orange-900">
+                  (${part1} × ${exB}) + (${part2} × ${exB}) = ${part1 * exB} + ${part2 * exB} = <span class="text-base text-emerald-600">${exAns}</span>
+                </div>
+              ` : `
+                <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-2.5 text-xs font-extrabold text-orange-900">
+                  Gandakan dua kali: ${exB} → ${exB*2} → <span class="text-base text-emerald-600">${exB*4}</span>
+                </div>
+              `}
+            </div>
+          `;
+        }
+
+        const voiceText = `Hari ke ${dayNum}. ${cfg.title}. ${cfg.story} ${cfg.tip}`;
+
+        this.setRoot(`
+          <div class="flex-1 flex flex-col p-4 space-y-4 bg-gradient-to-b from-sky-100 to-amber-50">
+            <!-- Header -->
+            <div class="flex items-center justify-between">
+              <button onclick="App.navigate('map')" class="px-3 py-2 rounded-2xl bg-white border-2 border-sky-200 text-xs font-extrabold text-slate-700">
+                ← Peta
+              </button>
+              <span class="px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-extrabold">
+                Hari ${dayNum} • Langkah 1/3: Belajar
+              </span>
+              <button onclick="VoiceNarrator.speak('${voiceText.replace(/'/g, '')}')" class="px-3 py-2 rounded-2xl bg-amber-400 text-amber-950 text-xs font-extrabold">
+                🔊
+              </button>
+            </div>
+
+            <!-- Story & Mascot -->
+            <div class="game-card p-4 flex items-center gap-3">
+              <div class="shrink-0">${SVGAssets.mascot(p.mascot, 'happy', 68)}</div>
+              <div>
+                <h2 class="text-lg font-bold text-sky-900 leading-tight">${cfg.title}</h2>
+                <p class="text-xs font-bold text-slate-600 mt-1">${cfg.story}</p>
+              </div>
+            </div>
+
+            <!-- Visual Concept Box -->
+            <div class="game-card p-4">
+              ${visualHtml}
+              <div class="mt-3 p-3 rounded-2xl bg-yellow-50 border-2 border-yellow-300 text-xs font-extrabold text-amber-900 flex gap-2 items-start">
+                <span class="text-base">💡</span>
+                <span>${cfg.tip}</span>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-auto space-y-2 pt-2">
+              <button onclick="App.navigate('minigame', { gameId: '${cfg.game}', day: ${dayNum}, mode: 'day' })"
+                class="btn-game w-full py-3.5 rounded-2xl bg-amber-400 border-amber-600 text-amber-950 text-lg font-bold shadow-md">
+                🎮 Lanjut ke Gim: ${MINI_GAMES_META[cfg.game].name}
+              </button>
+              <button onclick="App.navigate('quiz', { day: ${dayNum}, mode: 'day' })"
+                class="w-full py-2 text-xs font-extrabold text-sky-700 hover:underline">
+                Langsung ke Tantangan Harian →
+              </button>
+            </div>
+          </div>
+        `);
+      },
+
+      /* -------------------- 6. MINI-GAME ARCADE HUB -------------------- */
+      renderArcade() {
+        const cards = Object.values(MINI_GAMES_META).map(g => `
+          <button onclick="App.navigate('minigame', { gameId: '${g.id}', mode: 'arcade' })"
+            class="game-card p-3.5 text-left flex flex-col justify-between hover:scale-[1.02] transition active:scale-95">
+            <div>
+              <div class="text-3xl mb-1.5">${g.icon}</div>
+              <div class="font-display font-bold text-slate-800 text-sm leading-tight">${g.name}</div>
+              <p class="text-[11px] font-bold text-slate-500 mt-1 leading-snug">${g.desc}</p>
+            </div>
+            <div class="mt-3 text-xs font-extrabold text-sky-600">Mainkan →</div>
+          </button>
+        `).join('');
+
+        this.setRoot(`
+          <div class="flex-1 flex flex-col p-4 pb-6 space-y-4">
+            <div>
+              <h2 class="text-2xl font-bold text-sky-900">🎮 8 Gim Mini Perkalian</h2>
+              <p class="text-xs font-bold text-slate-600">Pilih gim favoritmu untuk berlatih kapan saja!</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3">${cards}</div>
+          </div>
+        `);
+      },
+
+      /* -------------------- 7. ALL 8 INTERACTIVE MINI-GAMES -------------------- */
+      renderMiniGame({ gameId = 'fruit', day = null, mode = 'arcade' }) {
+        const cfg = day ? CURRICULUM[day - 1] : { day: 15, tables: [2, 3, 4, 5, 6, 7, 8, 9], maxB: 9 };
+        const meta = MINI_GAMES_META[gameId] || MINI_GAMES_META.fruit;
+
+        this.miniState = {
+          gameId, day, mode, cfg,
+          round: 0,
+          totalRounds: gameId === 'matching' || gameId === 'grid' ? 1 : 3,
+          score: 0
+        };
+
+        this.setRoot(`
+          <div class="flex-1 flex flex-col p-4 bg-gradient-to-b from-sky-100 to-emerald-50">
+            <div class="flex items-center justify-between mb-3">
+              <button onclick="App.navigate('${mode === 'day' ? 'lesson' : 'arcade'}', { day: ${day || 1} })"
+                class="px-3 py-2 rounded-2xl bg-white border-2 border-sky-200 text-xs font-extrabold text-slate-700">
+                ← Kembali
+              </button>
+              <span class="px-3 py-1 rounded-full bg-amber-400 text-amber-950 text-xs font-extrabold">
+                ${meta.icon} ${meta.name}
+              </span>
+              <span id="mg-progress" class="text-xs font-extrabold text-sky-800">1/${this.miniState.totalRounds}</span>
+            </div>
+
+            <div id="mg-stage" class="flex-1 flex flex-col"></div>
+          </div>
+        `);
+
+        this.runMiniGameRound();
+      },
+
+      runMiniGameRound() {
+        const ms = this.miniState;
+        const stage = document.getElementById('mg-stage');
+        const prog = document.getElementById('mg-progress');
+        if (prog) prog.textContent = `${Math.min(ms.round + 1, ms.totalRounds)}/${ms.totalRounds}`;
+
+        if (ms.round >= ms.totalRounds) {
+          AudioEngine.win();
+          Confetti.burst(45);
+          stage.innerHTML = `
+            <div class="game-card p-6 text-center my-auto space-y-4 anim-pop">
+              <div class="text-6xl">🎉</div>
+              <h3 class="text-2xl font-bold text-emerald-700">Gim Selesai!</h3>
+              <p class="text-sm font-bold text-slate-600">Hebat sekali! Kamu makin paham perkalian!</p>
+              ${ms.mode === 'day' ? `
+                <button onclick="App.navigate('quiz', { day: ${ms.day}, mode: 'day' })"
+                  class="btn-game w-full py-3.5 rounded-2xl bg-emerald-500 border-emerald-700 text-white text-lg font-bold">
+                  ⭐ Lanjut ke Tantangan Harian!
+                </button>
+              ` : `
+                <div class="flex gap-2">
+                  <button onclick="App.navigate('minigame', { gameId: '${ms.gameId}', mode: 'arcade' })"
+                    class="btn-game flex-1 py-3 rounded-2xl bg-amber-400 border-amber-600 text-amber-950 font-bold">
+                    🔄 Main Lagi
+                  </button>
+                  <button onclick="App.navigate('arcade')"
+                    class="btn-game flex-1 py-3 rounded-2xl bg-sky-500 border-sky-700 text-white font-bold">
+                    🎮 Pilih Gim
+                  </button>
+                </div>
+              `}
+            </div>
+          `;
+          return;
+        }
+
+        const q = MathGen.generateForDay(ms.cfg, 1)[0];
+        ms.currentQ = q;
+
+        switch (ms.gameId) {
+          case 'fruit': this.mgFruitGrouping(stage, q); break;
+          case 'matching': this.mgMatchingCards(stage); break;
+          case 'balloon': this.mgBalloonPop(stage, q); break;
+          case 'chest': this.mgTreasureChest(stage, q); break;
+          case 'grid': this.mgGridPuzzle(stage); break;
+          case 'missing': this.mgMissingNumber(stage, q); break;
+          case 'pattern': this.mgNumberPattern(stage); break;
+          case 'adventure': this.mgAdventureBoat(stage, q); break;
+        }
+      },
+
+      // Mini-Game 1: Fruit Grouping
+      mgFruitGrouping(stage, q) {
+        const a = Math.min(q.a, 5);
+        const b = Math.min(q.b, 6);
+        const target = a * b;
+        const fruits = ['🥭', '🥥', '🍍', '🍌'];
+        const fruit = fruits[this.miniState.round % fruits.length];
+        this.miniState.baskets = 0;
+
+        const renderBaskets = () => {
+          const count = this.miniState.baskets;
+          let html = '';
+          for (let i = 0; i < count; i++) {
+            html += `<div class="bg-amber-100 border-2 border-amber-400 rounded-2xl p-2 flex flex-wrap gap-0.5 justify-center w-20 anim-pop">
+              ${Array(b).fill(`<span class="text-lg">${fruit}</span>`).join('')}
+            </div>`;
+          }
+          document.getElementById('fruit-area').innerHTML = html || `<p class="text-xs font-bold text-slate-400 py-6">Tap tombol "+ Tambah Keranjang" di bawah!</p>`;
+          document.getElementById('fruit-counter').textContent = `${count} keranjang × ${b} buah = ${count * b} buah`;
+        };
+
+        stage.innerHTML = `
+          <div class="game-card p-4 flex-1 flex flex-col justify-between text-center">
+            <div>
+              <div class="text-xs font-extrabold text-emerald-600 mb-1">KELOMPOKKAN BUAH TROPIS</div>
+              <h3 class="text-xl font-bold text-slate-800">Buat <span class="text-sky-600">${a} keranjang</span> berisi <span class="text-amber-600">${b} ${fruit}</span>!</h3>
+              <p class="text-xs font-bold text-slate-500 mt-1">Hitung berapa hasil ${a} × ${b}</p>
+            </div>
+
+            <div id="fruit-area" class="flex flex-wrap justify-center gap-2 my-4 min-h-[110px] items-center bg-sky-50/70 rounded-2xl p-3"></div>
+
+            <div class="space-y-3">
+              <div id="fruit-counter" class="text-sm font-extrabold text-sky-900 bg-sky-100 py-2 rounded-xl"></div>
+              <div class="flex gap-2">
+                <button id="btn-add-basket" class="btn-game flex-1 py-3 rounded-2xl bg-amber-400 border-amber-600 text-amber-950 font-bold text-sm">
+                  + Tambah Keranjang (${b} ${fruit})
+                </button>
+                <button id="btn-check-fruit" class="btn-game flex-1 py-3 rounded-2xl bg-emerald-500 border-emerald-700 text-white font-bold text-sm">
+                  ✅ Cek Hasil!
+                </button>
+              </div>
+              <div id="mg-feedback" class="text-xs font-extrabold min-h-[20px]"></div>
+            </div>
+          </div>
+        `;
+        renderBaskets();
+
+        document.getElementById('btn-add-basket').onclick = () => {
+          AudioEngine.pop();
+          this.miniState.baskets = (this.miniState.baskets + 1) % (a + 3);
+          renderBaskets();
+        };
+        document.getElementById('btn-check-fruit').onclick = () => {
+          const fb = document.getElementById('mg-feedback');
+          if (this.miniState.baskets === a) {
+            AudioEngine.correct();
+            State.recordFact(a, b, true);
+            fb.className = 'text-xs font-extrabold text-emerald-600';
+            fb.textContent = `🎉 Benar! ${a} × ${b} = ${target}!`;
+            setTimeout(() => { this.miniState.round++; this.runMiniGameRound(); }, 900);
+          } else {
+            AudioEngine.wrong();
+            fb.className = 'text-xs font-extrabold text-amber-700';
+            fb.textContent = this.miniState.baskets < a ? `Kurang keranjang nih! Kita butuh ${a} keranjang.` : `Kebanyakan! Kita butuh tepat ${a} keranjang.`;
+          }
+        };
+      },
+
+      // Mini-Game 2: Multiplication Matching Cards
+      mgMatchingCards(stage) {
+        const pairs = MathGen.generateForDay(this.miniState.cfg, 4);
+        const cards = MathGen.shuffle(
+          pairs.flatMap((p, idx) => [
+            { uid: `q${idx}`, pairId: idx, text: `${p.a} × ${p.b}`, type: 'q', fact: p },
+            { uid: `a${idx}`, pairId: idx, text: `${p.answer}`, type: 'a', fact: p }
+          ])
+        );
+        let selected = null;
+        let matched = new Set();
+
+        const renderBoard = () => {
+          const grid = document.getElementById('match-grid');
+          grid.innerHTML = cards.map((c, i) => {
+            const isMatched = matched.has(c.pairId);
+            const isSel = selected && selected.index === i;
+            return `
+              <button data-idx="${i}" ${isMatched ? 'disabled' : ''}
+                class="match-card btn-game h-20 rounded-2xl text-lg font-bold transition ${
+                  isMatched ? 'bg-emerald-100 border-emerald-300 text-emerald-700 opacity-60'
+                  : isSel ? 'bg-amber-400 border-amber-600 text-amber-950 scale-105'
+                  : c.type === 'q' ? 'bg-sky-500 border-sky-700 text-white' : 'bg-white border-sky-300 text-sky-800'
+                }">
+                ${isMatched ? '✓ ' : ''}${c.text}
+              </button>
+            `;
+          }).join('');
+
+          grid.querySelectorAll('.match-card').forEach(btn => {
+            btn.onclick = () => {
+              const idx = Number(btn.dataset.idx);
+              const card = cards[idx];
+              if (matched.has(card.pairId)) return;
+              AudioEngine.click();
+              if (!selected) {
+                selected = { index: idx, card };
+                renderBoard();
+              } else if (selected.index === idx) {
+                selected = null;
+                renderBoard();
+              } else {
+                const fb = document.getElementById('mg-feedback');
+                if (selected.card.pairId === card.pairId && selected.card.type !== card.type) {
+                  AudioEngine.correct();
+                  matched.add(card.pairId);
+                  State.recordFact(card.fact.a, card.fact.b, true);
+                  fb.textContent = `✨ Cocok! ${card.fact.a} × ${card.fact.b} = ${card.fact.answer}`;
+                  fb.className = 'text-xs font-extrabold text-emerald-600 text-center';
+                  selected = null;
+                  renderBoard();
+                  if (matched.size === pairs.length) {
+                    setTimeout(() => { this.miniState.round++; this.runMiniGameRound(); }, 800);
+                  }
+                } else {
+                  AudioEngine.wrong();
+                  fb.textContent = 'Belum cocok, coba pasangan lain ya! 💪';
+                  fb.className = 'text-xs font-extrabold text-amber-700 text-center';
+                  selected = null;
+                  setTimeout(renderBoard, 350);
+                }
+              }
+            };
+          });
+        };
+
+        stage.innerHTML = `
+          <div class="game-card p-4 flex-1 flex flex-col justify-between">
+            <div class="text-center mb-3">
+              <h3 class="text-lg font-bold text-slate-800">🃏 Cocokkan Kartu Perkalian!</h3>
+              <p class="text-xs font-bold text-slate-500">Tap 1 kartu biru (soal) lalu 1 kartu putih (jawaban)</p>
+            </div>
+            <div id="match-grid" class="grid grid-cols-2 gap-2.5 my-auto"></div>
+            <div id="mg-feedback" class="text-xs font-extrabold text-center mt-3 min-h-[20px]"></div>
+          </div>
+        `;
+        renderBoard();
+      },
+
+      // Mini-Game 3: Pop the Correct Answer Balloon
+      mgBalloonPop(stage, q) {
+        const colors = [
+          'from-rose-400 to-rose-600 border-rose-700',
+          'from-sky-400 to-sky-600 border-sky-700',
+          'from-amber-400 to-orange-500 border-orange-700',
+          'from-purple-400 to-purple-600 border-purple-700'
+        ];
+        stage.innerHTML = `
+          <div class="game-card p-4 flex-1 flex flex-col justify-between text-center bg-gradient-to-b from-sky-100 to-white">
+            <div>
+              <span class="text-xs font-extrabold text-sky-700">LETUSKAN BALON YANG BENAR!</span>
+              <div class="mt-2 py-3 px-5 rounded-2xl bg-white border-3 border-sky-300 inline-block shadow-sm">
+                <span class="text-3xl font-display font-bold text-slate-800">${q.a} × ${q.b} = ?</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 my-4 px-2">
+              ${q.options.map((opt, idx) => `
+                <button onclick="App.checkBalloon(this, ${opt}, ${q.answer}, ${q.a}, ${q.b})"
+                  class="anim-float flex flex-col items-center group" style="animation-delay: ${idx * 0.4}s">
+                  <div class="w-24 h-28 rounded-full bg-gradient-to-br ${colors[idx]} border-b-4 shadow-lg flex items-center justify-center text-white text-2xl font-display font-bold group-active:scale-90 transition">
+                    ${opt}
+                  </div>
+                  <div class="w-0.5 h-8 bg-slate-400"></div>
+                </button>
+              `).join('')}
+            </div>
+
+            <div id="mg-feedback" class="text-xs font-extrabold min-h-[20px]"></div>
+          </div>
+        `;
+      },
+
+      checkBalloon(btn, val, ans, a, b) {
+        const fb = document.getElementById('mg-feedback');
+        if (val === ans) {
+          AudioEngine.pop();
+          AudioEngine.correct();
+          State.recordFact(a, b, true);
+          btn.style.transform = 'scale(1.3)';
+          btn.style.opacity = '0';
+          fb.className = 'text-sm font-extrabold text-emerald-600';
+          fb.textContent = `💥 DOR! Benar! ${a} × ${b} = ${ans}!`;
+          setTimeout(() => { this.miniState.round++; this.runMiniGameRound(); }, 800);
+        } else {
+          AudioEngine.wrong();
+          State.recordFact(a, b, false);
+          btn.classList.add('anim-shake');
+          fb.className = 'text-xs font-extrabold text-amber-700';
+          fb.textContent = 'Ups, balon itu belum tepat! Coba letuskan balon lain 🎈';
+        }
+      },
+
+      // Mini-Game 4: Treasure Chest Challenge
+      mgTreasureChest(stage, q) {
+        stage.innerHTML = `
+          <div class="game-card p-4 flex-1 flex flex-col justify-between text-center bg-gradient-to-b from-amber-50 to-white">
+            <div>
+              <div class="text-xs font-extrabold text-amber-700">🗝️ TANTANGAN PETI HARTA KARUN</div>
+              <div id="chest-svg" class="my-2">${SVGAssets.chest(false)}</div>
+              <h3 class="text-2xl font-display font-bold text-slate-800">${q.a} × ${q.b} = ?</h3>
+              <p class="text-xs font-bold text-slate-500">Pilih kunci emas yang membuka peti!</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 my-4">
+              ${q.options.map(opt => `
+                <button onclick="App.checkChestKey(this, ${opt}, ${q.answer}, ${q.a}, ${q.b})"
+                  class="btn-game py-4 rounded-2xl bg-amber-400 border-amber-600 text-amber-950 text-xl font-bold flex items-center justify-center gap-2">
+                  🗝️ ${opt}
+                </button>
+              `).join('')}
+            </div>
+
+            <div id="mg-feedback" class="text-xs font-extrabold min-h-[20px]"></div>
+          </div>
+        `;
+      },
+
+      checkChestKey(btn, val, ans, a, b) {
+        const fb = document.getElementById('mg-feedback');
+        if (val === ans) {
+          AudioEngine.chest();
+          State.recordFact(a, b, true);
+          document.getElementById('chest-svg').innerHTML = SVGAssets.chest(true);
+          fb.className = 'text-sm font-extrabold text-emerald-600';
+          fb.textContent = `✨ Peti terbuka! ${a} × ${b} = ${ans}!`;
+          setTimeout(() => { this.miniState.round++; this.runMiniGameRound(); }, 950);
+        } else {
+          AudioEngine.wrong();
+          State.recordFact(a, b, false);
+          btn.classList.add('anim-shake');
+          fb.className = 'text-xs font-extrabold text-amber-700';
+          fb.textContent = 'Kunci belum pas! Coba kunci emas yang lain 🗝️';
+        }
+      },
+
+      // Mini-Game 5: Multiplication Grid Puzzle
+      mgGridPuzzle(stage) {
+        const tables = Array.isArray(this.miniState.cfg.tables) ? this.miniState.cfg.tables : [3, 4, 6];
+        const rows = [tables[0] || 2, tables[1] || (tables[0] + 1) || 5];
+        const cols = [2, 3, 4];
+        const cells = [];
+        rows.forEach(r => cols.forEach(c => cells.push({ r, c, ans: r * c, solved: false })));
+        // Mark 3 cells as already filled, 3 cells to solve
+        const toSolveIndices = [1, 3, 5];
+        cells.forEach((cell, i) => { if (!toSolveIndices.includes(i)) cell.solved = true; });
+        let activeIdx = toSolveIndices[0];
+
+        const renderGrid = () => {
+          const activeCell = cells[activeIdx];
+          const choices = MathGen.buildQuestion(activeCell.r, activeCell.c).options;
+          stage.innerHTML = `
+            <div class="game-card p-4 flex-1 flex flex-col justify-between text-center">
+              <div>
+                <h3 class="text-lg font-bold text-slate-800">🧩 Teka-Teki Grid Perkalian</h3>
+                <p class="text-xs font-bold text-slate-500">Isi kotak kuning yang menyala!</p>
+              </div>
+
+              <div class="my-3 overflow-x-auto">
+                <table class="w-full border-separate border-spacing-1.5 text-center font-display font-bold">
+                  <thead>
+                    <tr>
+                      <th class="bg-sky-600 text-white rounded-xl py-2">×</th>
+                      ${cols.map(c => `<th class="bg-sky-200 text-sky-900 rounded-xl py-2">${c}</th>`).join('')}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rows.map((r, ri) => `
+                      <tr>
+                        <td class="bg-sky-200 text-sky-900 rounded-xl py-3">${r}</td>
+                        ${cols.map((c, ci) => {
+                          const idx = ri * cols.length + ci;
+                          const cell = cells[idx];
+                          const isAct = idx === activeIdx;
+                          return `<td class="rounded-xl py-3 text-lg ${
+                            cell.solved ? 'bg-emerald-100 text-emerald-800'
+                            : isAct ? 'bg-amber-300 text-amber-950 ring-4 ring-amber-400'
+                            : 'bg-slate-100 text-slate-400'
+                          }">${cell.solved ? cell.ans : '?'}</td>`;
+                        }).join('')}
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+
+              <div>
+                <div class="text-xs font-extrabold text-sky-800 mb-2">Berapa ${activeCell.r} × ${activeCell.c}?</div>
+                <div class="grid grid-cols-4 gap-2">
+                  ${choices.map(ch => `
+                    <button data-val="${ch}" class="grid-ans-btn btn-game py-3 rounded-2xl bg-sky-500 border-sky-700 text-white text-lg font-bold">
+                      ${ch}
+                    </button>
+                  `).join('')}
+                </div>
+                <div id="mg-feedback" class="text-xs font-extrabold mt-2 min-h-[18px]"></div>
+              </div>
+            </div>
+          `;
+
+          stage.querySelectorAll('.grid-ans-btn').forEach(btn => {
+            btn.onclick = () => {
+              const val = Number(btn.dataset.val);
+              if (val === activeCell.ans) {
+                AudioEngine.correct();
+                State.recordFact(activeCell.r, activeCell.c, true);
+                activeCell.solved = true;
+                const next = cells.findIndex(c => !c.solved);
+                if (next === -1) {
+                  setTimeout(() => { this.miniState.round++; this.runMiniGameRound(); }, 600);
+                } else {
+                  activeIdx = next;
+                  renderGrid();
+                }
+              } else {
+                AudioEngine.wrong();
+                State.recordFact(activeCell.r, activeCell.c, false);
+                document.getElementById('mg-feedback').textContent = `Coba lagi ya! Hitung ${activeCell.r} × ${activeCell.c}`;
+                document.getElementById('mg-feedback').className = 'text-xs font-extrabold text-amber-700 mt-2';
+              }
+            };
+          });
+        };
+        renderGrid();
+      },
+
+      // Mini-Game 6: Missing Number Challenge
+      mgMissingNumber(stage, q) {
+        const missingVal = q.b;
+        const distractors = new Set();
+        while (distractors.size < 3) {
+          const r = MathGen.randInt(1, 10);
+          if (r !== missingVal) distractors.add(r);
+        }
+        const opts = MathGen.shuffle([missingVal, ...Array.from(distractors)]);
+
+        stage.innerHTML = `
+          <div class="game-card p-4 flex-1 flex flex-col justify-between text-center">
+            <div>
+              <div class="text-xs font-extrabold text-indigo-600">🔎 ANGKA YANG HILANG</div>
+              <p class="text-xs font-bold text-slate-500 mt-1">Temukan angka pengali yang bersembunyi!</p>
+              <div class="my-6 py-5 px-4 rounded-3xl bg-indigo-50 border-3 border-indigo-200 text-3xl font-display font-bold text-slate-800">
+                ${q.a} × <span class="inline-block px-3 py-1 rounded-xl bg-amber-300 text-amber-950">?</span> = ${q.answer}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              ${opts.map(opt => `
+                <button onclick="App.checkGenericMG(this, ${opt}, ${missingVal}, ${q.a}, ${q.b}, '${q.a} × ${missingVal} = ${q.answer}')"
+                  class="btn-game py-4 rounded-2xl bg-indigo-500 border-indigo-700 text-white text-2xl font-bold">
+                  ${opt}
+                </button>
+              `).join('')}
+            </div>
+
+            <div id="mg-feedback" class="text-xs font-extrabold mt-3 min-h-[20px]"></div>
+          </div>
+        `;
+      },
+
+      // Mini-Game 7: Number Pattern Game
+      mgNumberPattern(stage) {
+        const tables = Array.isArray(this.miniState.cfg.tables) ? this.miniState.cfg.tables : [2, 3, 5];
+        const step = tables[this.miniState.round % tables.length] || 3;
+        const startMult = MathGen.randInt(1, 5);
+        const seq = [0, 1, 2, 3, 4].map(i => (startMult + i) * step);
+        const blankPos = 3;
+        const ans = seq[blankPos];
+        const opts = MathGen.shuffle([ans, ans + step, Math.max(1, ans - step), ans + 2]);
+
+        stage.innerHTML = `
+          <div class="game-card p-4 flex-1 flex flex-col justify-between text-center bg-gradient-to-b from-emerald-50 to-sky-50">
+            <div>
+              <div class="text-xs font-extrabold text-emerald-700">🐸 BATU LOMPATAN POLA (+${step})</div>
+              <p class="text-xs font-bold text-slate-600 mt-1">Bantu katak menyeberangi sungai dengan melengkapi pola!</p>
+            </div>
+
+            <div class="flex items-center justify-center gap-1.5 my-6 flex-wrap">
+              ${seq.map((num, idx) => `
+                <div class="w-14 h-14 rounded-full flex items-center justify-center font-display font-bold text-lg shadow-md ${
+                  idx === blankPos ? 'bg-amber-300 border-4 border-amber-500 text-amber-950 anim-glow' : 'bg-emerald-500 text-white border-4 border-emerald-200'
+                }">
+                  ${idx === blankPos ? '?' : num}
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              ${opts.map(opt => `
+                <button onclick="App.checkGenericMG(this, ${opt}, ${ans}, ${step}, ${startMult + blankPos}, 'Pola +${step}: ${seq.join(', ')}')"
+                  class="btn-game py-3.5 rounded-2xl bg-emerald-500 border-emerald-700 text-white text-xl font-bold">
+                  ${opt}
+                </button>
+              `).join('')}
+            </div>
+
+            <div id="mg-feedback" class="text-xs font-extrabold mt-3 min-h-[20px]"></div>
+          </div>
+        `;
+      },
+
+      // Mini-Game 8: Interactive Multiplication Adventure (Boat)
+      mgAdventureBoat(stage, q) {
+        const step = this.miniState.round;
+        stage.innerHTML = `
+          <div class="game-card p-4 flex-1 flex flex-col justify-between text-center bg-gradient-to-b from-sky-200 to-sky-50">
+            <div>
+              <div class="text-xs font-extrabold text-sky-900">⛵ PETUALANGAN PERAHU PULAU</div>
+              <!-- Boat Progress Track -->
+              <div class="flex items-center justify-between bg-sky-500/30 rounded-full px-3 py-2 my-3">
+                ${[0, 1, 2, 3].map(i => `
+                  <span class="text-2xl ${i === step ? 'anim-bob scale-125' : ''}">
+                    ${i === step ? '⛵' : i === 3 ? '🏝️' : i < step ? '⭐' : '🌊'}
+                  </span>
+                `).join('')}
+              </div>
+              <p class="text-xs font-bold text-sky-900">Jawab tantangan untuk melajukan perahu ke pulau harta!</p>
+              <div class="mt-3 py-4 px-5 rounded-2xl bg-white border-3 border-sky-300 text-3xl font-display font-bold text-slate-800">
+                ${q.a} × ${q.b} = ?
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 my-3">
+              ${q.options.map(opt => `
+                <button onclick="App.checkGenericMG(this, ${opt}, ${q.answer}, ${q.a}, ${q.b}, 'Perahu melaju! ${q.a} × ${q.b} = ${q.answer}')"
+                  class="btn-game py-4 rounded-2xl bg-sky-500 border-sky-700 text-white text-xl font-bold">
+                  ${opt}
+                </button>
+              `).join('')}
+            </div>
+
+            <div id="mg-feedback" class="text-xs font-extrabold min-h-[20px]"></div>
+          </div>
+        `;
+      },
+
+      checkGenericMG(btn, val, ans, a, b, successMsg) {
+        const fb = document.getElementById('mg-feedback');
+        if (val === ans) {
+          AudioEngine.correct();
+          State.recordFact(a, b, true);
+          fb.className = 'text-xs font-extrabold text-emerald-600 mt-2';
+          fb.textContent = `🎉 ${successMsg}`;
+          setTimeout(() => { this.miniState.round++; this.runMiniGameRound(); }, 800);
+        } else {
+          AudioEngine.wrong();
+          State.recordFact(a, b, false);
+          btn.classList.add('anim-shake');
+          fb.className = 'text-xs font-extrabold text-amber-700 mt-2';
+          fb.textContent = ENCOURAGEMENTS_WRONG[Math.floor(Math.random() * ENCOURAGEMENTS_WRONG.length)];
+        }
+      },
+
+      /* -------------------- 8. DAILY ASSESSMENT (QUIZ) -------------------- */
+      renderQuiz({ day = 1, mode = 'day', weakTable = null }) {
+        let cfg;
+        let qCount = 5;
+        if (mode === 'weak' && weakTable) {
+          cfg = { day: 26, title: `Latihan Khusus Tabel ${weakTable}`, tables: [weakTable], maxB: 10 };
+        } else {
+          cfg = CURRICULUM[day - 1];
+          qCount = cfg.isFinal ? 10 : 5;
+        }
+
+        const questions = MathGen.generateForDay(cfg, qCount);
+        this.quizState = {
+          day, mode, cfg, questions,
+          index: 0,
+          correct: 0,
+          locked: false
+        };
+
+        this.renderQuizQuestion();
+      },
+
+      renderQuizQuestion() {
+        const qs = this.quizState;
+        if (qs.index >= qs.questions.length) {
+          this.finishQuiz();
+          return;
+        }
+
+        const q = qs.questions[qs.index];
+        const pct = Math.round((qs.index / qs.questions.length) * 100);
+        const p = State.data.profile;
+
+        this.setRoot(`
+          <div class="flex-1 flex flex-col p-4 bg-gradient-to-b from-sky-100 to-amber-50">
+            <!-- Top Quiz Bar -->
+            <div class="flex items-center gap-3 mb-4">
+              <button onclick="App.navigate('${qs.mode === 'weak' ? 'parent' : 'map'}')" class="px-3 py-1.5 rounded-xl bg-white border-2 border-sky-200 text-xs font-extrabold text-slate-600">
+                ✕
+              </button>
+              <div class="flex-1 h-4 bg-white rounded-full border-2 border-sky-200 overflow-hidden">
+                <div class="h-full bg-emerald-400 transition-all duration-300" style="width: ${Math.max(8, pct)}%"></div>
+              </div>
+              <span class="text-xs font-extrabold text-sky-900">${qs.index + 1}/${qs.questions.length}</span>
+            </div>
+
+            <!-- Mascot & Question Card -->
+            <div class="game-card p-5 text-center flex-1 flex flex-col justify-between">
+              <div>
+                <div id="quiz-mascot">${SVGAssets.mascot(p.mascot, 'thinking', 76)}</div>
+                <div class="text-xs font-extrabold text-sky-600 mt-1">
+                  ${qs.cfg.isFinal ? '🏆 UJIAN AKHIR HARI KE-30' : `⭐ TANTANGAN ${qs.cfg.title.toUpperCase()}`}
+                </div>
+                <div class="mt-3 p-4 rounded-2xl bg-sky-50 border-2 border-sky-200">
+                  <div class="text-2xl sm:text-3xl font-display font-bold text-slate-800 leading-snug">${q.prompt}</div>
+                </div>
+                <button onclick="VoiceNarrator.speak('${q.prompt.replace(/'/g, '')}')" class="mt-2 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">
+                  🔊 Bacakan Soal
+                </button>
+              </div>
+
+              <!-- Options -->
+              <div id="quiz-options" class="grid grid-cols-2 gap-3 my-4">
+                ${q.options.map(opt => `
+                  <button onclick="App.answerQuiz(this, ${opt})"
+                    class="quiz-opt-btn btn-game py-4 rounded-2xl bg-white border-2 border-b-4 border-sky-300 text-slate-800 text-2xl font-bold hover:bg-sky-50">
+                    ${opt}
+                  </button>
+                `).join('')}
+              </div>
+
+              <!-- Feedback Banner -->
+              <div id="quiz-feedback" class="min-h-[54px] flex items-center justify-center"></div>
+            </div>
+          </div>
+        `);
+      },
+
+      answerQuiz(btn, selectedVal) {
+        const qs = this.quizState;
+        if (qs.locked) return;
+        qs.locked = true;
+
+        const q = qs.questions[qs.index];
+        const isCorrect = selectedVal === q.answer;
+        const p = State.data.profile;
+        const fb = document.getElementById('quiz-feedback');
+
+        State.recordFact(q.a, q.b, isCorrect);
+
+        if (isCorrect) {
+          qs.correct++;
+          AudioEngine.correct();
+          btn.className = 'quiz-opt-btn btn-game py-4 rounded-2xl bg-emerald-500 border-emerald-700 text-white text-2xl font-bold';
+          document.getElementById('quiz-mascot').innerHTML = SVGAssets.mascot(p.mascot, 'excited', 76);
+          const msg = ENCOURAGEMENTS_CORRECT[Math.floor(Math.random() * ENCOURAGEMENTS_CORRECT.length)];
+          fb.innerHTML = `<div class="w-full p-2.5 rounded-2xl bg-emerald-100 text-emerald-800 text-xs font-extrabold anim-pop">${msg}</div>`;
+        } else {
+          AudioEngine.wrong();
+          btn.className = 'quiz-opt-btn btn-game py-4 rounded-2xl bg-amber-200 border-amber-400 text-amber-900 text-2xl font-bold anim-shake';
+          // Highlight correct button gently
+          document.querySelectorAll('.quiz-opt-btn').forEach(b => {
+            if (Number(b.textContent.trim()) === q.answer) {
+              b.className = 'quiz-opt-btn btn-game py-4 rounded-2xl bg-emerald-500 border-emerald-700 text-white text-2xl font-bold';
+            }
+          });
+          fb.innerHTML = `<div class="w-full p-2.5 rounded-2xl bg-amber-100 text-amber-900 text-xs font-extrabold anim-pop">
+            💡 ${q.hint}
+          </div>`;
+        }
+
+        setTimeout(() => {
+          qs.index++;
+          qs.locked = false;
+          this.renderQuizQuestion();
+        }, isCorrect ? 1050 : 1900);
+      },
+
+      finishQuiz() {
+        const qs = this.quizState;
+        const total = qs.questions.length;
+        const acc = Math.round((qs.correct / total) * 100);
+        const stars = acc >= 90 ? 3 : acc >= 70 ? 2 : acc >= 50 ? 1 : 0;
+        const passed = stars >= 1;
+
+        let xpGained = 0;
+        let duplicatePrevented = false;
+        let newlyBadges = [];
+        let chestUnlocked = false;
+
+        if (qs.mode === 'day') {
+          const prev = State.data.days[qs.day] || { completed: false, stars: 0, xpAwarded: 0, chestOpened: false };
+          const baseXP = qs.cfg.isFinal ? 150 : 50;
+          const targetXP = passed ? baseXP + (stars * 15) : 0;
+
+          if (passed) {
+            if (!prev.completed) {
+              xpGained = targetXP;
+            } else if (targetXP > (prev.xpAwarded || 0)) {
+              // Only award the extra star difference to prevent duplicate XP farming
+              xpGained = targetXP - (prev.xpAwarded || 0);
+            } else {
+              duplicatePrevented = true;
+            }
+
+            State.data.xp += xpGained;
+            State.data.days[qs.day] = {
+              completed: true,
+              stars: Math.max(prev.stars || 0, stars),
+              bestScore: Math.max(prev.bestScore || 0, acc),
+              xpAwarded: Math.max(prev.xpAwarded || 0, targetXP),
+              chestOpened: prev.chestOpened || !!qs.cfg.chest
+            };
+            chestUnlocked = !!qs.cfg.chest && !prev.chestOpened;
+            if (qs.day >= State.data.unlockedDay && qs.day < 30) {
+              State.data.unlockedDay = qs.day + 1;
+            }
+            State.updateStreak();
+            newlyBadges = State.checkBadges();
+            State.save();
+          }
+        } else if (qs.mode === 'weak' && passed) {
+          xpGained = 25;
+          State.data.xp += xpGained;
+          State.save();
+        }
+
+        this.navigate('reward', {
+          day: qs.day,
+          mode: qs.mode,
+          correct: qs.correct,
+          total,
+          acc,
+          stars,
+          passed,
+          xpGained,
+          duplicatePrevented,
+          newlyBadges,
+          chestUnlocked,
+          isFinal: !!qs.cfg.isFinal
+        });
+      },
+
+      /* -------------------- 9. REWARD SCREEN -------------------- */
+      renderReward(res) {
+        const p = State.data.profile;
+        if (res.passed) {
+          AudioEngine.win();
+          Confetti.burst(85);
+          VoiceNarrator.speak(`Selamat ${p.name}! Kamu mendapat ${res.stars} bintang!`);
+        } else {
+          VoiceNarrator.speak(`Semangat ${p.name}! Yuk coba lagi, kamu pasti bisa!`);
+        }
+
+        this.setRoot(`
+          <div class="flex-1 flex flex-col items-center justify-center p-5 bg-gradient-to-b from-sky-400 to-amber-200 text-center">
+            <div class="game-card w-full p-6 space-y-4 anim-pop">
+              <div>${SVGAssets.mascot(p.mascot, res.passed ? 'excited' : 'happy', 96)}</div>
+
+              <div>
+                <h2 class="text-2xl font-bold ${res.passed ? 'text-emerald-600' : 'text-amber-600'}">
+                  ${res.passed ? (res.isFinal ? '🎓 SELAMAT LULUS!' : '🎉 MISI BERHASIL!') : '💪 HAMPIR BERHASIL!'}
+                </h2>
+                <p class="text-xs font-bold text-slate-600 mt-1">
+                  ${res.passed
+                    ? `Kamu menjawab benar ${res.correct} dari ${res.total} soal (${res.acc}%)!`
+                    : `Benar ${res.correct} dari ${res.total} soal. Ayo ulangi agar dapat minimal 1 bintang!`}
+                </p>
+              </div>
+
+              <!-- Stars -->
+              <div class="py-2">${SVGAssets.stars(res.stars, 'text-5xl')}</div>
+
+              <!-- XP & Chest -->
+              <div class="flex justify-center gap-2 flex-wrap">
+                ${res.xpGained > 0 ? `
+                  <span class="px-4 py-1.5 rounded-full bg-amber-400 text-amber-950 font-extrabold text-sm shadow-sm">
+                    ⚡ +${res.xpGained} XP
+                  </span>
+                ` : res.duplicatePrevented ? `
+                  <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-700 font-extrabold text-xs">
+                    ✅ Latihan Ulang Selesai (XP Hari ini sudah diklaim)
+                  </span>
+                ` : ''}
+              </div>
+
+              ${res.chestUnlocked ? `
+                <div class="p-3 rounded-2xl bg-amber-50 border-2 border-amber-300 flex items-center justify-center gap-3">
+                  ${SVGAssets.chest(true)}
+                  <div class="text-left">
+                    <div class="font-display font-bold text-amber-800 text-sm">Peti Harta Terbuka!</div>
+                    <div class="text-xs font-bold text-amber-700">Hadiah spesial penjelajah pulau!</div>
+                  </div>
+                </div>
+              ` : ''}
+
+              ${res.newlyBadges && res.newlyBadges.length ? `
+                <div class="p-3 rounded-2xl bg-purple-50 border-2 border-purple-200">
+                  <div class="text-xs font-extrabold text-purple-700 mb-1">🏅 LENCANA BARU DIRAIH!</div>
+                  ${res.newlyBadges.map(b => `<div class="text-sm font-bold text-slate-800">${b.icon} ${b.name}</div>`).join('')}
+                </div>
+              ` : ''}
+
+              <!-- Next Actions -->
+              <div class="space-y-2 pt-2">
+                ${res.isFinal && res.passed ? `
+                  <button onclick="App.navigate('certificate')" class="btn-game w-full py-3.5 rounded-2xl bg-amber-400 border-amber-600 text-amber-950 text-lg font-bold">
+                    🎓 Buka Sertifikat Kelulusan!
+                  </button>
+                ` : res.passed && res.mode === 'day' && res.day < 30 ? `
+                  <button onclick="App.startDay(${res.day + 1})" class="btn-game w-full py-3.5 rounded-2xl bg-emerald-500 border-emerald-700 text-white text-lg font-bold">
+                    ➡️ Lanjut ke Hari ke-${res.day + 1}
+                  </button>
+                ` : `
+                  <button onclick="App.navigate('quiz', { day: ${res.day}, mode: '${res.mode}' })" class="btn-game w-full py-3.5 rounded-2xl bg-amber-400 border-amber-600 text-amber-950 text-lg font-bold">
+                    🔄 Coba Lagi
+                  </button>
+                `}
+                <button onclick="App.navigate('${res.mode === 'weak' ? 'parent' : 'home'}')" class="btn-game w-full py-3 rounded-2xl bg-sky-100 border-sky-300 text-sky-800 font-bold text-sm">
+                  🏠 Kembali ke Beranda
+                </button>
+              </div>
+            </div>
+          </div>
+        `);
+      },
+
+      /* -------------------- 10. MULTIPLICATION MASTERY GRID (1x1 to 10x10) -------------------- */
+      renderMasteryGrid() {
+        const m = State.data.mastery;
+        let rowsHtml = '';
+
+        for (let r = 1; r <= 10; r++) {
+          let colsHtml = `<td class="bg-sky-600 text-white font-bold text-[11px] rounded-md">${r}</td>`;
+          for (let c = 1; c <= 10; c++) {
+            const stat = m[`${r}_${c}`];
+            let bg = 'bg-slate-100 text-slate-500';
+            if (stat && (stat.correct + stat.wrong > 0)) {
+              const acc = stat.correct / (stat.correct + stat.wrong);
+              bg = acc >= 0.8 ? 'bg-emerald-400 text-white' : acc >= 0.5 ? 'bg-amber-300 text-amber-950' : 'bg-rose-400 text-white';
+            }
+            colsHtml += `
+              <td>
+                <button onclick="App.inspectFact(${r}, ${c})"
+                  class="w-full aspect-square rounded-md text-[10px] font-extrabold flex items-center justify-center transition active:scale-90 ${bg}">
+                  ${r * c}
+                </button>
+              </td>
+            `;
+          }
+          rowsHtml += `<tr>${colsHtml}</tr>`;
+        }
+
+        this.setRoot(`
+          <div class="flex-1 flex flex-col p-4 pb-6 space-y-3">
+            <div>
+              <h2 class="text-2xl font-bold text-sky-900">📊 Peta Penguasaan Perkalian</h2>
+              <p class="text-xs font-bold text-slate-600">Tap angka mana saja untuk melihat penjelasan visualnya!</p>
+            </div>
+
+            <!-- Legend -->
+            <div class="flex flex-wrap gap-2 text-[11px] font-extrabold">
+              <span class="px-2 py-1 rounded-lg bg-emerald-400 text-white">🟩 Dikuasai</span>
+              <span class="px-2 py-1 rounded-lg bg-amber-300 text-amber-950">🟨 Perlu Latihan</span>
+              <span class="px-2 py-1 rounded-lg bg-rose-400 text-white">🟥 Fokus Belajar</span>
+              <span class="px-2 py-1 rounded-lg bg-slate-200 text-slate-600">⬜ Belum Dicoba</span>
+            </div>
+
+            <div class="game-card p-2.5 overflow-x-auto">
+              <table class="w-full border-separate border-spacing-1 text-center table-fixed">
+                <thead>
+                  <tr>
+                    <th class="bg-sky-800 text-white text-[11px] rounded-md py-1">×</th>
+                    ${[1,2,3,4,5,6,7,8,9,10].map(n => `<th class="bg-sky-600 text-white text-[11px] rounded-md py-1">${n}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+
+            <div id="fact-inspector" class="game-card p-3.5 text-center text-xs font-bold text-slate-600">
+              👆 Tap salah satu kotak di tabel perkalian 1–10 di atas!
+            </div>
+          </div>
+        `);
+      },
+
+      inspectFact(a, b) {
+        AudioEngine.pop();
+        const stat = State.data.mastery[`${a}_${b}`];
+        const statusText = stat
+          ? `Benar ${stat.correct}× • Salah ${stat.wrong}×`
+          : 'Belum pernah diujikan';
+        const dots = a <= 5 && b <= 6
+          ? `<div class="mt-2 flex flex-wrap justify-center gap-1">${Array(a).fill(`<span class="px-1.5 py-0.5 bg-amber-100 rounded-lg">${'⭐'.repeat(b)}</span>`).join('')}</div>`
+          : `<div class="mt-1 text-sky-700">${a} kelompok masing-masing berisi ${b}</div>`;
+
+        document.getElementById('fact-inspector').innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xl font-display font-bold text-sky-900">${a} × ${b} = ${a * b}</span>
+            <button onclick="VoiceNarrator.speak('${a} kali ${b} sama dengan ${a * b}')" class="px-2.5 py-1 rounded-full bg-amber-400 text-amber-950 font-extrabold text-xs">🔊 Dengar</button>
+          </div>
+          <div class="text-[11px] text-slate-500 mt-1">${statusText}</div>
+          ${dots}
+        `;
+      },
+
+      /* -------------------- 11. PARENT DASHBOARD (Real Calculated Data) -------------------- */
+      renderParentDashboard() {
+        const d = State.data;
+        const p = d.profile;
+        const completedDays = Object.values(d.days).filter(x => x.completed).length;
+        const totalAttempts = d.totalCorrect + d.totalWrong;
+        const accuracy = totalAttempts > 0 ? Math.round((d.totalCorrect / totalAttempts) * 100) : 0;
+        const mins = Math.floor(d.totalSeconds / 60);
+        const secs = d.totalSeconds % 60;
+        const weakTables = State.getWeakTables();
+
+        // Build mini heatmap for Parent Dashboard
+        let miniHeat = '';
+        for (let r = 1; r <= 10; r++) {
+          for (let c = 1; c <= 10; c++) {
+            const st = d.mastery[`${r}_${c}`];
+            let cls = 'bg-slate-200';
+            if (st && (st.correct + st.wrong > 0)) {
+              const acc = st.correct / (st.correct + st.wrong);
+              cls = acc >= 0.8 ? 'bg-emerald-500' : acc >= 0.5 ? 'bg-amber-400' : 'bg-rose-500';
+            }
+            miniHeat += `<div title="${r}×${c}" class="aspect-square rounded-sm ${cls}"></div>`;
+          }
+        }
+
+        this.setRoot(`
+          <div class="flex-1 flex flex-col p-4 pb-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-2xl font-bold text-slate-800">👨‍👩‍👧 Dasbor Orang Tua</h2>
+                <p class="text-xs font-bold text-slate-500">Laporan belajar aktual ${p.name} (${p.age} tahun)</p>
+              </div>
+              <button onclick="App.navigate('settings')" class="px-3 py-1.5 rounded-xl bg-white border-2 border-slate-200 text-xs font-extrabold text-slate-700">
+                ⚙️ Atur
+              </button>
+            </div>
+
+            <!-- Key Metrics -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="game-card p-3.5">
+                <div class="text-[11px] font-extrabold text-slate-500">PROGRES HARIAN</div>
+                <div class="text-2xl font-display font-bold text-sky-700 mt-0.5">${completedDays}/30 Hari</div>
+                <div class="text-[11px] font-bold text-emerald-600">${Math.round((completedDays/30)*100)}% selesai</div>
+              </div>
+              <div class="game-card p-3.5">
+                <div class="text-[11px] font-extrabold text-slate-500">DURASI BELAJAR</div>
+                <div class="text-2xl font-display font-bold text-amber-600 mt-0.5">${mins}m ${secs}d</div>
+                <div class="text-[11px] font-bold text-slate-500">Runtutan: ${d.streak} hari</div>
+              </div>
+              <div class="game-card p-3.5">
+                <div class="text-[11px] font-extrabold text-slate-500">AKURASI JAWABAN</div>
+                <div class="text-2xl font-display font-bold text-emerald-600 mt-0.5">${accuracy}%</div>
+                <div class="text-[11px] font-bold text-slate-500">Dari ${totalAttempts} soal</div>
+              </div>
+              <div class="game-card p-3.5">
+                <div class="text-[11px] font-extrabold text-slate-500">BENAR / SALAH</div>
+                <div class="text-xl font-display font-bold mt-1">
+                  <span class="text-emerald-600">✓ ${d.totalCorrect}</span>
+                  <span class="text-slate-300 mx-1">/</span>
+                  <span class="text-rose-500">✕ ${d.totalWrong}</span>
+                </div>
+                <div class="text-[11px] font-bold text-slate-500">Total XP: ${d.xp}</div>
+              </div>
+            </div>
+
+            <!-- Weak Topics & Recommendations -->
+            <div class="game-card p-4 space-y-2.5">
+              <h3 class="font-display font-bold text-slate-800 text-base">🎯 Topik yang Perlu Diperkuat</h3>
+              ${weakTables.length > 0 ? `
+                <div class="space-y-2">
+                  ${weakTables.slice(0, 3).map(w => `
+                    <div class="flex items-center justify-between p-2.5 rounded-2xl bg-rose-50 border-2 border-rose-200">
+                      <div>
+                        <div class="font-extrabold text-sm text-rose-800">Perkalian ${w.table}</div>
+                        <div class="text-[11px] font-bold text-rose-600">Akurasi ${w.acc}% (${w.correct} benar, ${w.wrong} salah)</div>
+                      </div>
+                      <button onclick="App.navigate('quiz', { mode: 'weak', weakTable: ${w.table} })"
+                        class="btn-game px-3 py-1.5 rounded-xl bg-rose-500 border-rose-700 text-white text-xs font-bold">
+                        Latih →
+                      </button>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `
+                <div class="p-3 rounded-2xl bg-emerald-50 border-2 border-emerald-200 text-xs font-bold text-emerald-800">
+                  ${totalAttempts > 0
+                    ? '🌟 Luar biasa! Belum ada topik lemah yang terdeteksi. Teruskan sesi rutin 3–5 menit setiap hari!'
+                    : '📌 Ajak anak menyelesaikan Hari ke-1 agar sistem mulai memetakan kekuatan dan topik yang perlu diperkuat.'}
+                </div>
+              `}
+            </div>
+
+            <!-- Heatmap Summary -->
+            <div class="game-card p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-display font-bold text-slate-800 text-base">🗺️ Heatmap Penguasaan (1–10)</h3>
+                <button onclick="App.navigate('grid')" class="text-xs font-extrabold text-sky-600">Detail →</button>
+              </div>
+              <div class="grid grid-cols-10 gap-1">${miniHeat}</div>
+            </div>
+          </div>
+        `);
+      },
+
+      /* -------------------- 12. BADGES SCREEN -------------------- */
+      renderBadges() {
+        const earned = State.data.badges;
+        this.setRoot(`
+          <div class="flex-1 flex flex-col p-4 pb-6 space-y-4">
+            <div>
+              <h2 class="text-2xl font-bold text-sky-900">🏅 Koleksi Lencana</h2>
+              <p class="text-xs font-bold text-slate-600">Kumpulkan semua lencana petualang Pulau Pintar!</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              ${BADGES.map(b => {
+                const ok = earned.includes(b.id);
+                return `
+                  <div class="game-card p-4 text-center ${ok ? 'bg-amber-50 border-amber-300' : 'opacity-60 grayscale'}">
+                    <div class="text-4xl mb-1.5">${b.icon}</div>
+                    <div class="font-display font-bold text-sm text-slate-800">${b.name}</div>
+                    <p class="text-[11px] font-bold text-slate-500 mt-1">${b.desc}</p>
+                    <div class="mt-2 text-[10px] font-extrabold ${ok ? 'text-emerald-600' : 'text-slate-400'}">
+                      ${ok ? '✓ DIRAIH' : '🔒 TERKUNCI'}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `);
+      },
+
+      /* -------------------- 13. GRADUATION CERTIFICATE -------------------- */
+      renderCertificate() {
+        const d = State.data;
+        const p = d.profile;
+        const graduated = !!d.days[30]?.completed;
+        const dateStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        const totalStars = Object.values(d.days).reduce((s, x) => s + (x.stars || 0), 0);
+
+        this.setRoot(`
+          <div class="flex-1 flex flex-col p-4 pb-6 space-y-4 bg-gradient-to-b from-amber-100 to-sky-100">
+            <div class="flex items-center justify-between">
+              <button onclick="App.navigate('home')" class="px-3 py-2 rounded-2xl bg-white border-2 border-sky-200 text-xs font-extrabold text-slate-700">
+                ← Beranda
+              </button>
+              <span class="text-xs font-extrabold text-amber-800">🎓 SERTIFIKAT KELULUSAN</span>
+            </div>
+
+            ${graduated ? `
+              <div id="cert-frame" class="bg-white rounded-3xl border-8 border-double border-amber-400 p-6 text-center shadow-xl relative overflow-hidden">
+                <div class="text-4xl mb-1">🏆🌴🎓</div>
+                <div class="text-xs font-extrabold tracking-widest text-amber-600 uppercase">Sertifikat Kelulusan</div>
+                <h2 class="text-2xl font-display font-bold text-sky-900 mt-1">Pulau Pintar</h2>
+                <p class="text-xs font-bold text-slate-500">Petualangan Perkalian 30 Hari</p>
+
+                <div class="my-4 py-3 border-y-2 border-amber-200">
+                  <div class="text-xs font-bold text-slate-500">Diberikan dengan bangga kepada:</div>
+                  <div class="text-3xl font-display font-bold text-emerald-700 mt-1">${p.name}</div>
+                </div>
+
+                <p class="text-xs font-bold text-slate-600 leading-relaxed">
+                  Telah berhasil menuntaskan seluruh 30 Hari Petualangan Perkalian 1–10 dengan penuh semangat, kecerdasan, dan ketekunan!
+                </p>
+
+                <div class="flex justify-center gap-3 my-4 text-xs font-extrabold">
+                  <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800">★ ${totalStars} Bintang</span>
+                  <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-800">⚡ ${d.xp} XP</span>
+                </div>
+
+                <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-100 text-[11px] font-bold text-slate-500">
+                  <span>Tanggal: ${dateStr}</span>
+                  <span>Sahabat Pulau Pintar 🏝️</span>
+                </div>
+              </div>
+
+              <button onclick="App.downloadCertificate()" class="btn-game w-full py-3.5 rounded-2xl bg-emerald-500 border-emerald-700 text-white font-bold text-base">
+                📥 Simpan Gambar Sertifikat (PNG)
+              </button>
+            ` : `
+              <div class="game-card p-6 text-center my-auto space-y-4">
+                <div class="text-6xl">🔒🎓</div>
+                <h3 class="text-xl font-bold text-slate-800">Sertifikat Menunggumu!</h3>
+                <p class="text-xs font-bold text-slate-600">
+                  Selesaikan Ujian Akhir di <strong>Hari ke-30</strong> untuk membuka Sertifikat Kelulusan resmi atas nama <strong>${p.name}</strong>!
+                </p>
+                <button onclick="App.navigate('map')" class="btn-game w-full py-3.5 rounded-2xl bg-amber-400 border-amber-600 text-amber-950 font-bold">
+                  🗺️ Lanjutkan Petualangan
+                </button>
+              </div>
+            `}
+          </div>
+        `);
+      },
+
+      downloadCertificate() {
+        AudioEngine.win();
+        const p = State.data.profile;
+        const canvas = document.createElement('canvas');
+        canvas.width = 900;
+        canvas.height = 640;
+        const ctx = canvas.getContext('2d');
+
+        // Background
+        ctx.fillStyle = '#fffbeb';
+        ctx.fillRect(0, 0, 900, 640);
+        // Border
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 18;
+        ctx.strokeRect(24, 24, 852, 592);
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(42, 42, 816, 556);
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#d97706';
+        ctx.font = 'bold 26px sans-serif';
+        ctx.fillText('SERTIFIKAT KELULUSAN', 450, 115);
+
+        ctx.fillStyle = '#0c4a6e';
+        ctx.font = 'bold 46px sans-serif';
+        ctx.fillText('Pulau Pintar – Perkalian 30 Hari', 450, 175);
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '22px sans-serif';
+        ctx.fillText('Diberikan dengan bangga kepada:', 450, 250);
+
+        ctx.fillStyle = '#047857';
+        ctx.font = 'bold 58px sans-serif';
+        ctx.fillText(p.name, 450, 330);
+
+        ctx.fillStyle = '#334155';
+        ctx.font = '22px sans-serif';
+        ctx.fillText('Telah menuntaskan Petualangan Perkalian 1 sampai 10', 450, 415);
+        ctx.fillText(`Total XP: ${State.data.xp}  •  Tanggal: ${new Date().toLocaleDateString('id-ID')}`, 450, 460);
+
+        ctx.fillStyle = '#0284c7';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillText('🏆 Penjelajah Matematika Hebat 🏝️', 450, 540);
+
+        const link = document.createElement('a');
+        link.download = `Sertifikat-Pulau-Pintar-${p.name}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      },
+
+      /* -------------------- 14. SETTINGS SCREEN -------------------- */
+      renderSettings() {
+        const s = State.data.settings;
+        const d = State.data;
+        this.setRoot(`
+          <div class="flex-1 flex flex-col p-4 pb-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-2xl font-bold text-sky-900">⚙️ Pengaturan</h2>
+              <button onclick="App.navigate('home')" class="px-3 py-1.5 rounded-xl bg-white border-2 border-sky-200 text-xs font-extrabold text-slate-700">
+                Selesai
+              </button>
+            </div>
+
+            <div class="game-card p-4 space-y-3">
+              ${this.settingToggleRow('🔊 Efek Suara Gim', 'Suara klik, balon, dan selebrasi', 'sound', s.sound)}
+              ${this.settingToggleRow('🗣️ Narasi Suara Indonesia', 'Membacakan cerita & soal', 'voice', s.voice)}
+              ${this.settingToggleRow('🧘 Kurangi Animasi', 'Mode ramah gerak (Reduced Motion)', 'reducedMotion', s.reducedMotion)}
+              <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                <div>
+                  <div class="font-extrabold text-sm text-slate-800">🔓 Mode Pratinjau Guru/Ortu</div>
+                  <div class="text-[11px] font-bold text-slate-500">Buka semua 30 hari di peta</div>
+                </div>
+                <button onclick="App.toggleDemoUnlock()" class="px-4 py-2 rounded-xl font-extrabold text-xs ${d.demoUnlockAll ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'}">
+                  ${d.demoUnlockAll ? 'AKTIF' : 'NONAKTIF'}
+                </button>
+              </div>
+            </div>
+
+            <div class="game-card p-4 space-y-2.5">
+              <button onclick="App.navigate('register')" class="btn-game w-full py-3 rounded-2xl bg-sky-500 border-sky-700 text-white font-bold text-sm">
+                ✏️ Ubah Profil & Maskot Anak
+              </button>
+              <button onclick="App.confirmReset()" class="btn-game w-full py-3 rounded-2xl bg-rose-100 border-rose-300 text-rose-700 font-bold text-sm">
+                🗑️ Hapus & Ulangi Semua Progres
+              </button>
+            </div>
+          </div>
+        `);
+      },
+
+      settingToggleRow(title, desc, key, val) {
+        return `
+          <div class="flex items-center justify-between py-1">
+            <div>
+              <div class="font-extrabold text-sm text-slate-800">${title}</div>
+              <div class="text-[11px] font-bold text-slate-500">${desc}</div>
+            </div>
+            <button onclick="App.toggleSetting('${key}')" class="px-4 py-2 rounded-xl font-extrabold text-xs ${val ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'}">
+              ${val ? 'NYALA' : 'MATI'}
+            </button>
+          </div>
+        `;
+      },
+
+      toggleSetting(key) {
+        State.data.settings[key] = !State.data.settings[key];
+        State.applyMotionPreference();
+        State.save();
+        AudioEngine.click();
+        this.renderSettings();
+      },
+
+      toggleDemoUnlock() {
+        State.data.demoUnlockAll = !State.data.demoUnlockAll;
+        State.save();
+        AudioEngine.click();
+        this.renderSettings();
+      },
+
+      confirmReset() {
+        Modal.show({
+          icon: '⚠️',
+          title: 'Ulangi Semua Progres?',
+          body: 'Semua XP, bintang, dan riwayat belajar akan dihapus dari perangkat ini. Lanjutkan?',
+          actions: [
+            { label: 'Batal', onClick: () => Modal.hide() },
+            {
+              label: 'Ya, Hapus',
+              danger: true,
+              onClick: () => {
+                localStorage.removeItem(STORAGE_KEY);
+                State.data = State.defaultData();
+                Modal.hide();
+                App.navigate('splash');
+              }
+            }
+          ]
+        });
+      }
+    };
+
+    // Boot Application on Window Load
+    window.onload = function () {
+      App.init();
+    };
+  </script>
+</body>
+</html>
